@@ -1,5 +1,5 @@
 {% assign cv = site.data.cv.cv %}
-{% assign pdf_url = page.cv_pdf | default: '/cv/pdf/main.pdf' %}
+{% assign pdf_url = page.cv_pdf | default: '/assets/pdf/Abhishek_Sharma_CV.pdf' %}
 {% assign empty_array = '' | split: ',' %}
 
 <div class="post">
@@ -9,23 +9,10 @@
       <a href="{{ pdf_url | relative_url }}">PDF</a>
     </header>
 
-    {% assign experience = cv.sections.Experience | default: empty_array %}
-    {% if experience.size > 0 %}
-      <section class="cv-section" id="experience">
-        <h2>Experience</h2>
-        {% for entry in experience %}
-          {% assign cv_start = entry.start_date %}
-          {% assign cv_end = entry.end_date %}
-          {% include cv/format_dates.liquid %}
-          {% assign e_title = entry.position %}
-          {% assign e_org = entry.company %}
-          {% assign e_location = entry.location %}
-          {% assign e_dates = cv_date_label %}
-          {% assign e_url = entry.url %}
-          {% assign e_summary = entry.summary %}
-          {% assign e_highlights = entry.highlights %}
-          {% include cv/entry.liquid %}
-        {% endfor %}
+    {% if cv.sections.Interests %}
+      <section class="cv-section" id="interests">
+        <h2>Research interests</h2>
+        <p>{{ cv.sections.Interests }}</p>
       </section>
     {% endif %}
 
@@ -52,7 +39,7 @@
           {% assign e_dates = cv_date_label %}
           {% assign e_url = entry.url %}
           {% assign e_extra = entry.score %}
-          {% assign e_summary = null %}
+          {% assign e_summary = entry.summary %}
           {% assign e_highlights = null %}
           {% include cv/entry.liquid %}
         {% endfor %}
@@ -78,16 +65,100 @@
       </section>
     {% endif %}
 
-    {% assign skills = cv.sections.Skills | default: empty_array %}
-    {% if skills.size > 0 %}
-      <section class="cv-section" id="skills">
-        <h2>Skills</h2>
-        <div class="cv-skills">
-          {% for entry in skills %}
-            <div class="cv-skill-name">{{ entry.name }}</div>
-            <div class="cv-skill-list">{{ entry.keywords }}</div>
-          {% endfor %}
-        </div>
+    {% assign research = cv.sections.Research | default: empty_array %}
+    {% if research.size > 0 %}
+      <section class="cv-section" id="research">
+        <h2>Research</h2>
+        {% for entry in research %}
+          {% assign cv_start = entry.start_date %}
+          {% assign cv_end = entry.end_date %}
+          {% include cv/format_dates.liquid %}
+          {% assign e_title = entry.position %}
+          {% assign e_org = entry.company %}
+          {% assign e_location = entry.location %}
+          {% assign e_dates = cv_date_label %}
+          {% assign e_url = entry.url %}
+          {% assign e_summary = entry.summary %}
+          {% assign e_highlights = entry.highlights %}
+          {% include cv/entry.liquid %}
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% assign experience = cv.sections.Experience | default: empty_array %}
+    {% if experience.size > 0 %}
+      <section class="cv-section" id="experience">
+        <h2>Experience</h2>
+        {% for entry in experience %}
+          {% assign cv_start = entry.start_date %}
+          {% assign cv_end = entry.end_date %}
+          {% include cv/format_dates.liquid %}
+          {% assign e_title = entry.position %}
+          {% assign e_org = entry.company %}
+          {% assign e_location = entry.location %}
+          {% assign e_dates = cv_date_label %}
+          {% assign e_url = entry.url %}
+          {% assign e_summary = entry.summary %}
+          {% assign e_highlights = entry.highlights %}
+          {% include cv/entry.liquid %}
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% assign projects = cv.sections.Projects | default: empty_array %}
+    {% if projects.size > 0 %}
+      <section class="cv-section" id="projects">
+        <h2>Projects</h2>
+        {% for entry in projects %}
+          {% assign e_title = entry.name %}
+          {% assign e_org = entry.keywords %}
+          {% assign e_location = entry.location %}
+          {% assign e_dates = '' %}
+          {% assign e_url = entry.url %}
+          {% assign e_summary = entry.summary %}
+          {% assign e_highlights = entry.highlights %}
+          {% include cv/entry.liquid %}
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% assign teaching = cv.sections.Teaching | default: empty_array %}
+    {% if teaching.size > 0 %}
+      <section class="cv-section" id="teaching">
+        <h2>Teaching</h2>
+        {% for entry in teaching %}
+          {% assign cv_start = entry.start_date %}
+          {% assign cv_end = entry.end_date %}
+          {% include cv/format_dates.liquid %}
+          {% assign e_title = entry.position %}
+          {% assign e_org = entry.company %}
+          {% assign e_location = entry.location %}
+          {% assign e_dates = cv_date_label %}
+          {% assign e_url = entry.url %}
+          {% assign e_summary = entry.summary %}
+          {% assign e_highlights = entry.highlights %}
+          {% include cv/entry.liquid %}
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% assign leadership = cv.sections.Leadership | default: empty_array %}
+    {% if leadership.size > 0 %}
+      <section class="cv-section" id="leadership">
+        <h2>Leadership</h2>
+        {% for entry in leadership %}
+          {% assign cv_start = entry.start_date %}
+          {% assign cv_end = entry.end_date %}
+          {% include cv/format_dates.liquid %}
+          {% assign e_title = entry.position %}
+          {% assign e_org = entry.company %}
+          {% assign e_location = entry.location %}
+          {% assign e_dates = cv_date_label %}
+          {% assign e_url = entry.url %}
+          {% assign e_summary = entry.summary %}
+          {% assign e_highlights = entry.highlights %}
+          {% include cv/entry.liquid %}
+        {% endfor %}
       </section>
     {% endif %}
 
@@ -122,37 +193,39 @@
       </section>
     {% endif %}
 
-    {% assign volunteer = cv.sections.Volunteer | default: empty_array %}
-    {% if volunteer.size > 0 %}
-      <section class="cv-section" id="teaching">
-        <h2>Teaching and service</h2>
-        {% for entry in volunteer %}
-          {% assign cv_start = entry.start_date %}
-          {% assign cv_end = entry.end_date %}
-          {% include cv/format_dates.liquid %}
-          {% assign e_title = entry.position %}
-          {% assign e_org = entry.company %}
-          {% assign e_location = entry.location %}
-          {% assign e_dates = cv_date_label %}
-          {% assign e_url = entry.url %}
-          {% assign e_summary = entry.summary %}
-          {% assign e_highlights = entry.highlights %}
-          {% include cv/entry.liquid %}
-        {% endfor %}
-      </section>
-    {% endif %}
-
-    {% assign languages = cv.sections.Languages | default: empty_array %}
-    {% if languages.size > 0 %}
-      <section class="cv-section" id="languages">
-        <h2>Languages</h2>
-        <ul class="cv-inline">
-          {% for entry in languages %}
+    {% assign certificates = cv.sections.Certificates | default: empty_array %}
+    {% if certificates.size > 0 %}
+      <section class="cv-section" id="certificates">
+        <h2>Certificates</h2>
+        <ul class="cv-compact">
+          {% for entry in certificates %}
             <li>
-              <strong>{{ entry.name }}</strong> {{ entry.summary }}
+              <div class="cv-compact-main">
+                <div class="cv-compact-title">
+                  {% if entry.url %}
+                    <a href="{{ entry.url }}">{{ entry.name }}</a>
+                  {% else %}
+                    {{ entry.name }}
+                  {% endif %}
+                </div>
+                <div class="cv-compact-meta">{{ entry.issuer }}</div>
+              </div>
             </li>
           {% endfor %}
         </ul>
+      </section>
+    {% endif %}
+
+    {% assign skills = cv.sections.Skills | default: empty_array %}
+    {% if skills.size > 0 %}
+      <section class="cv-section" id="skills">
+        <h2>Skills</h2>
+        <div class="cv-skills">
+          {% for entry in skills %}
+            <div class="cv-skill-name">{{ entry.name }}</div>
+            <div class="cv-skill-list">{{ entry.keywords }}</div>
+          {% endfor %}
+        </div>
       </section>
     {% endif %}
   </div>

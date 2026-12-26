@@ -4,17 +4,19 @@
 
 :root {
   --fig-warm: #b4532a;
-  --global-bg-color: #f7f8fa;
+  --dot-color: #d9d0b9;
+  --global-bg-color: #faf6ec;
   --global-text-color: #1c2127;
   --global-text-color-light: #59626e;
   --global-theme-color: #1a4b8c;
   --global-hover-color: #1a4b8c;
-  --global-divider-color: #d9dde3;
-  --global-code-bg-color: #eceff3;
+  --global-divider-color: #e2dbca;
+  --global-code-bg-color: #f1ebdc;
 }
 
 html[data-theme="dark"] {
   --fig-warm: #e0956f;
+  --dot-color: #282d34;
   --global-bg-color: #14171b;
   --global-text-color: #d6dade;
   --global-text-color-light: #98a1ac;
@@ -29,6 +31,20 @@ html[data-theme="dark"] {
 /* Type */
 
 body {
+  /* Dot grid, faded behind the text column. */
+  --dot-fade: color-mix(in srgb, var(--global-bg-color) 80%, transparent);
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 500px),
+      var(--dot-fade) calc(50% - 390px),
+      var(--dot-fade) calc(50% + 390px),
+      transparent calc(50% + 500px)
+    ),
+    radial-gradient(var(--dot-color) 1.1px, transparent 1.3px);
+  background-size:
+    auto,
+    22px 22px;
   font-family: "STIX Two Text", "Times New Roman", serif;
   font-size: 1.125rem;
   font-weight: 400;
@@ -89,6 +105,24 @@ blockquote {
   padding: 0 0 0 1.1rem;
   border-left: 2px solid var(--global-divider-color);
   font-size: inherit;
+}
+
+.home-quote {
+  margin: 1.75rem 0;
+
+  blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-style: italic;
+  }
+
+  figcaption {
+    margin-top: 0.25rem;
+    color: var(--global-text-color-light);
+    font-size: 1rem;
+  }
 }
 
 hr {
@@ -163,11 +197,28 @@ hr {
 /* Home */
 
 .home-photo {
+  position: relative;
   float: right;
-  width: 11.5rem;
-  height: auto;
-  margin: 0.4rem 0 1.25rem 2.25rem;
-  border-radius: 3px;
+  width: 12.6rem;
+  margin: 0.25rem 0 1.25rem 2.25rem;
+  padding: 0.6rem;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--global-theme-color);
+    stroke-width: 1.5;
+  }
 }
 
 .home-links {
@@ -186,22 +237,22 @@ hr {
   margin: 0;
   padding: 0;
   list-style: none;
+}
 
+.dated-list {
   li {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr);
     margin-bottom: 0.45rem;
   }
 
-  time,
-  .project-year {
+  time {
     color: var(--global-text-color-light);
   }
 }
 
 .project-list {
   li {
-    grid-template-columns: 4rem minmax(0, 1fr);
     margin-bottom: 1.25rem;
   }
 
@@ -387,8 +438,9 @@ hr {
   }
 
   .home-photo {
-    width: 7.5rem;
-    margin: 0.25rem 0 0.75rem 1.25rem;
+    width: 8.25rem;
+    margin: 0.25rem 0 0.75rem 1rem;
+    padding: 0.4rem;
   }
 
   .dated-list li {

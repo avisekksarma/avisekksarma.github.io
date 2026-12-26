@@ -1,11 +1,9 @@
+# Content of /cv/. Mirrors cv/tex/systems_and_security/Abhishek_Sharma_CV.tex.
+# Sections are rendered in this order by _includes/cv/render.liquid.
 cv:
   name: Abhishek Sharma
   label: Software Engineer
-  email: sharmabhishek1710@gmail.com
-  phone: ""
   location: Kathmandu, Nepal
-  image: ""
-  summary: Software engineer working on backend systems and applied machine learning, with a focus on production infrastructure, data pipelines, and LLM-powered workflows.
 
   social_networks:
     - network: GitHub
@@ -14,54 +12,21 @@ cv:
       username: aviseksarma
 
   sections:
+    Interests: >-
+      I am broadly interested in computer systems and security. That includes distributed systems (consensus, fault tolerance),
+      systems for machine learning (efficient inference and training, scheduling), storage and database systems, and systems
+      security (cloud security, isolation and access control, security and privacy of AI systems).
+
     Education:
-      - institution: IOE Pulchowk Campus
-        location: Lalitpur, Nepal
+      - institution: IOE Pulchowk Campus, Tribhuvan University
+        location: Nepal
         url: https://pcampus.edu.np/
         area: Computer Engineering
-        studyType: B.E.
+        studyType: Bachelor
         start_date: 2019-11
         end_date: 2024-04
         score: "76% average"
-        highlights:
-          - Rank 34 in the IOE entrance examination among 14,000+ candidates.
-          - Golden Jubilee Scholarship, Embassy of India.
-
-      - institution: SOSHGS, Gandaki
-        location: Pokhara, Nepal
-        area: Mathematics
-        studyType: "+2"
-        start_date: 2017
-        end_date: 2019
-        score: "3.85 GPA"
-        highlights:
-          - College topper in the Grade 12 board examination.
-          - Entrance topper at the +2 level among 3,000+ students.
-
-    Experience:
-      - company: ZeroTB
-        position: Founding Software Engineer
-        location: San Francisco, CA
-        start_date: 2025-04
-        end_date: present
-        summary: Early stage startup that automates compliance work.
-        highlights:
-          - Built the core backend and APIs for the product, including the architecture and scaling decisions.
-          - Designed the production database, ran large data migrations, and integrated outside services.
-          - Shipped RAG and LLM workflows with LangChain and LlamaIndex to automate data processing.
-          - Prototyped and shipped backend features with product and engineering in a small team.
-
-      - company: Docsumo
-        position: Associate Software Engineer, ML
-        location: Kathmandu, Nepal
-        start_date: 2024-04
-        end_date: 2025-04
-        summary: Production machine learning for extracting data from enterprise documents.
-        highlights:
-          - Worked on the document extraction pipeline for key value pairs and OMR, from research to production APIs.
-          - Cut key value extraction latency by about 27% (7 to 8 seconds), which improved throughput.
-          - Worked with the SRE team on reliability and scaling, using GCP, Kubernetes, Docker, and Redis.
-          - Built Flask and MongoDB services that process documents at high volume.
+        summary: Courses included distributed systems, operating systems, computer organization and architecture, data structures and algorithms, computer networks, probability and statistics, artificial intelligence, and databases.
 
     Publications:
       - title: Topic Modeling for Nepali Political News Using Probabilistic, Algebraic and Transformer-Based Methods
@@ -73,203 +38,177 @@ cv:
           - Aman Shakya
         publisher: IEEE ICICT
         releaseDate: 2025-04
-        url: https://ieeexplore.ieee.org/document/11004776
+        url: https://doi.org/10.1109/ICICT64420.2025.11004776
+        summary: Compares LDA, NMF, LSA, and BERTopic on Nepali political news from 2018 to 2023, a language with few NLP resources. ([Code](https://github.com/adh-aashish/topic_modeling))
+
+    Research:
+      - position: Undergraduate Researcher
+        company: IOE Pulchowk Campus
+        start_date: 2024
+        end_date: 2024
+        summary: Worked with [Dr. Aman Shakya](https://www.amanshakya.com.np/) on topic modeling for Nepali political news, which led to the paper above.
+
+      - position: Product and Technical Design
+        company: ZeroTB
+        start_date: 2025
+        end_date: present
+        summary: Designed the system architecture, database schema, and LLM workflows for a compliance automation platform, and wrote its technical specifications from what domain experts and stakeholders needed.
+
+    Experience:
+      - company: ZeroTB
+        url: https://zerotb.ai
+        position: Founding Software Engineer
+        location: San Francisco, CA / Kathmandu
+        start_date: 2025-04
+        end_date: present
+        highlights:
+          - Designed and own the backend architecture and APIs of a compliance automation product, from nothing to four production clients.
+          - Own the production data layer. This covers schema design, query performance, migrations for live clients, and third party integrations across the framework engine, trust center, and notification services.
+          - Built RAG and LLM pipelines with LangChain and LlamaIndex that process compliance documents.
+
+      - company: Docsumo
+        url: https://www.docsumo.com
+        position: Software Engineer (AI/ML)
+        location: Kathmandu, Nepal
+        start_date: 2024-04
+        end_date: 2025-04
+        highlights:
+          - Benchmarked and tuned the key value inference API (workers, threads, CPU, and concurrent requests) and reduced end to end latency by about 27% (7 to 8 seconds).
+          - Maintained and released the Python inference packages for key value and OMR extraction, with documentation and CI/CD pipelines.
+          - Benchmarked LLMs on document extraction and localization for accuracy and cost, and built a scheduler that parses logs to track usage of the extraction APIs.
+          - Worked with the SRE team on the reliability of services on GCP, Kubernetes, Docker, and Redis.
 
     Projects:
-      - name: Quasar
-        summary: Raft replicated state machine with log-matching replication, WAL, snapshot compaction, and InstallSnapshot catch-up. Linearizable reads use a majority quorum check so an isolated leader cannot return stale state; interactive lab covers election, partition, crash, and stale-leader recovery.
-        highlights:
-          - Raft
-          - Linearizability
-          - State-machine replication
-          - WAL
-          - Snapshots
+      - name: Quasar, a linearizable replicated key value store
         url: /projects/8_quasar/
-        start_date: 2026
-        end_date: 2026
-
-      - name: Topic Modeling for Nepali Political News
-        summary: Compared LDA, NMF, LSA, and BERTopic on Nepali political news. Paper at IEEE ICICT 2025.
+        keywords: Raft, WAL, FastAPI, Python
         highlights:
-          - LDA
-          - NMF
-          - LSA
-          - BERTopic
-          - spaCy
-          - gensim
-        url: /projects/1_nepali-topic-modeling/
-        start_date: 2024
-        end_date: 2025
+          - A Raft replicated state machine with leader election, log replication, and majority commit. A write-ahead log, snapshots, and InstallSnapshot let nodes recover from crashes and partitions.
+          - Reads check with a majority first, so an isolated leader can't return stale data. An interactive lab steps through elections, partitions, crashes, and recovery on a live cluster of three nodes.
 
-      - name: "Videolize: Script to Video"
-        summary: Sequential scripts to video with Stable Diffusion, text-to-audio, and Gemini. First prize, GenAI, LOCUS Hack-A-Week 2023.
+      - name: Inferd, an LLM inference serving engine
+        url: https://github.com/avisekksarma/inferd
+        keywords: PyTorch, Hugging Face Transformers, MPS, Python
         highlights:
-          - PyTorch
-          - Stable Diffusion
-          - Gemini API
+          - Continuous batching at every step, with a KV cache allocator that hands out blocks and queues requests under a fixed memory budget. Compares first come first served with shortest job first on throughput and p50/p99 latency.
+
+      - name: Videolize, a script to video generator
+        url: /projects/3_videolize/
+        keywords: Stable Diffusion, Gemini
+        highlights:
+          - Turns a script into a video with Stable Diffusion, spherical interpolation between latents, and the Gemini API. Won first prize in the GenAI category at LOCUS Hack-A-Week 2023.
+
+      - name: Information extraction from invoices
+        url: /projects/2_invoice-extraction/
+        keywords: GPT-4 Vision, YOLO, Table Transformers
+        highlights:
+          - Extracts tables and key value pairs with GPT-4 Vision and fine-tuned Table Transformers and YOLO. Won first prize in the LLM category at the Kathmandu University AI Competition 2023.
+
+      - name: Procedural terrain generator
+        url: /projects/6_procedural-terrain/
+        keywords: C++, Perlin noise, SFML
+        highlights:
+          - Terrain from Perlin noise, drawn by a rasterizer written from scratch (Bresenham lines, scanline fill, 2D clipping, Z-buffer) without a 3D engine.
+
+    Teaching:
+      - company: LOCUS Fellowship, Pulchowk Campus
+        position: Course Designer and Lead Instructor, Machine Learning
         start_date: 2023
         end_date: 2023
+        summary: Helped design the curriculum and taught the math behind machine learning (supervised learning, unsupervised learning, neural networks) to 100+ students, including implementations from first principles.
 
-      - name: Invoice Information Extraction
-        summary: Table and key-value extraction with GPT-4 Vision, fine-tuned table transformers, and YOLO. First prize, LLM category, Kathmandu University AI Competition 2023.
-        highlights:
-          - GPT-4 Vision
-          - YOLO
-          - Table Transformers
-        start_date: 2023
-        end_date: 2023
-
-      - name: University Network Design
-        summary: Campus topology with subnetting, VLANs, web and DNS servers, and OSPF in Cisco Packet Tracer.
-        highlights:
-          - Cisco Packet Tracer
-          - OSPF
-          - VLANs
-        start_date: 2023
-        end_date: 2023
-
-      - name: Checkers with AI
-        summary: Object-oriented Checkers in C++ with Minimax and alpha-beta pruning.
-        highlights:
-          - C++
-          - Minimax
-          - SFML
-        start_date: 2022
+      - company: IT Club and PDSC, Pulchowk Campus
+        position: Instructor
+        start_date: 2021
         end_date: 2022
+        summary: Taught Django to 250+ students (PDSC) and Git and GitHub to 40+ students in an IT Club workshop.
 
-      - name: Procedural Terrain Generator
-        summary: Hill terrain from Perlin noise, with controls for randomness, clipping, and wireframe rendering.
-        highlights:
-          - C++
-          - Perlin noise
-        start_date: 2022
-        end_date: 2022
+    Leadership:
+      - company: Society of Kaski Engineering Students (SOKES), Pulchowk Campus
+        position: President
+        start_date: 2023-04
+        end_date: 2024-02
+        summary: Led an association of 200+ engineering students from the Kaski district of western Nepal.
 
-    Skills:
-      - name: Languages
-        keywords: "Python, C/C++, JavaScript, SQL, Dart, HTML/CSS"
-
-      - name: Frameworks
-        keywords: "Flask, FastAPI, Django, PyTorch, Node.js, Express, Flutter"
-
-      - name: Machine learning
-        keywords: "Computer vision, NLP, transformers, RAG, production inference"
-
-      - name: Distributed systems
-        keywords: "Raft, state machine replication, linearizability, quorum commit, WAL, snapshots"
-
-      - name: Data
-        keywords: "PostgreSQL, MySQL, SQLite, MongoDB, Redis"
-
-      - name: Infrastructure
-        keywords: "GCP, AWS, Docker, Kubernetes, Linux"
-
-      - name: Libraries
-        keywords: "NumPy, Pandas, scikit-learn, spaCy, NLTK, gensim"
+      - company: IT Club, Pulchowk Campus
+        position: Secretary
+        start_date: 2022-01
+        end_date: 2023-05
+        summary: Represented the Electronics and Computer Engineering department, organized Git and design workshops, and reached out to students from other campuses.
 
     Awards:
-      - title: Winner, Generative AI Category
+      - title: First place, Generative AI track
         date: 2024-01
-        awarder: LOCUS Hack-A-Week
-        summary: Won with Videolize, which turns text into video.
+        awarder: LOCUS Hack-A-Week, a national hackathon that runs for a week
 
-      - title: Winner, LLM Category
+      - title: First place, LLM track
         date: 2023-12
         awarder: Kathmandu University AI Competition
-        summary: Won with an invoice extraction system built on LLMs, YOLO, and table transformers.
+        url: https://drive.google.com/file/d/17n9UAwc-aAJ3otnM_pIHE0vDmtzOqq-n/view?usp=sharing
 
       - title: Golden Jubilee Scholarship
         date: 2020
         awarder: Embassy of India, Kathmandu
+        summary: Merit scholarship for top Nepali students.
 
-      - title: IOE Entrance Rank 34
+      - title: Full tuition merit scholarship
         date: 2019
         awarder: Institute of Engineering
-        summary: Full undergraduate scholarship, out of 14,000+ candidates.
+        summary: Ranked 34th of 14,000+ (top 0.25%) in the national engineering entrance exam.
+        url: https://drive.google.com/file/d/1_MvcP7meGE8mIQxZAO7Hz9Vbxk0pSP1K/view?usp=sharing
 
-      - title: Rank 1, Electronics Department Entrance
+      - title: Rank 1, Kathmandu University entrance exam
         date: 2019
-        awarder: Kathmandu University
+        awarder: Electronics Engineering merit list
+        summary: 10,000+ examinees.
+        url: https://drive.google.com/file/d/1X-Y8wiW2V9wkpL8saZtm-m9GjEmd4ucw/view?usp=sharing
 
-      - title: College Topper, Grade 12
+      - title: Top of graduating class, Grade 12
         date: 2019
-        awarder: SOSHGS, Gandaki
-        summary: 3.85 GPA.
+        awarder: National board examination
+        summary: 3.85 out of 4.0 GPA.
 
-      - title: Position Holder, Budanilkantha Math League
-        date: 2018
-        awarder: Budanilkantha School
-        summary: National mathematics competition.
-
-      - title: Entrance Topper, +2 Level
+      - title: Rank 1 of 3,000+
         date: 2017
-        awarder: "+2 entrance examination"
-        summary: First among 3,000+ students.
-
-      - title: School Topper, SEE
-        date: 2017
-        awarder: Secondary Education Examination
-        summary: 3.8 GPA.
+        awarder: Entrance exam for Grades 11 and 12
 
     Certificates:
       - name: Machine Learning Specialization
-        date: 2023
-        issuer: Coursera & DeepLearning.AI
+        issuer: Coursera and DeepLearning.AI
 
       - name: Deep Learning Specialization
-        date: 2023
-        issuer: Coursera & DeepLearning.AI
+        issuer: Coursera and DeepLearning.AI
 
       - name: Annual Nepal AI School
-        date: 2023
         issuer: NAAMII, Nepal
+        url: https://drive.google.com/file/d/15_pX-sWftYpIucRH2JgwiGVqRODABdjE/view?usp=sharing
 
       - name: AWS Academy Cloud Architecting
-        date: 2023
-        issuer: AWS Academy
+        issuer: AWS
+        url: https://www.credly.com/badges/6e20049c-2d60-4e8e-b8df-80c5c2185a11/linked_in_profile
 
       - name: AWS Academy Data Engineering
-        date: 2023
-        issuer: AWS Academy
+        issuer: AWS
+        url: https://drive.google.com/file/d/1Bd9PVuHlZdQLId6qMDCBYZ_S0cNnpoNK/view?usp=sharing
 
-    Volunteer:
-      - company: IT Club, Pulchowk Campus
-        position: Secretary
-        location: Lalitpur, Nepal
-        start_date: 2022-01
-        end_date: 2023-05
-        summary: Represented the Electronics and Computer Engineering department. Helped organize Git and design workshops, which students from other campuses also joined.
+    Skills:
+      - name: Languages
+        keywords: Python, C/C++, JavaScript, SQL, Dart, Haskell
 
-      - company: LOCUS, Pulchowk Campus
-        position: Instructor
-        location: Lalitpur, Nepal
-        start_date: 2023
-        end_date: 2023
-        summary: Helped design the Software Fellowship curriculum and taught the math behind machine learning to 100+ students.
+      - name: Frameworks
+        keywords: FastAPI, Flask, Django, PyTorch, Node.js
 
-      - company: IT Club & PDSC, Pulchowk Campus
-        position: Programming Instructor
-        location: Lalitpur, Nepal
-        start_date: 2021
-        end_date: 2022
-        summary: Taught Django to 250+ students (PDSC) and Git/GitHub to 40+ students (IT Club).
-
-    Languages:
-      - name: Nepali
-        summary: Native
-
-      - name: English
-        summary: Professional
-
-      - name: Hindi
-        summary: Professional
-
-    Interests:
       - name: Systems
-        keywords: "distributed systems, databases, HPC, storage"
+        keywords: Linux, distributed systems (Raft, state machine replication, linearizability), computer networks
 
-      - name: AI infrastructure
-        keywords: "applied ML, LLM serving"
+      - name: Machine learning
+        keywords: LLM systems (transformer inference, KV cache, RAG, agents), computer vision (YOLO, CNNs, ResNets, U-Net), NLP (RNNs, LSTMs, transformers)
 
-      - name: Cloud and web
-        keywords: "web technologies, cloud computing, APIs"
+      - name: Foundations
+        keywords: Linear algebra, probability and statistics, data structures and algorithms
+
+      - name: Infrastructure
+        keywords: Git, Docker, Kubernetes, Redis, PostgreSQL, MongoDB, GCP, AWS
+
+      - name: IELTS
+        keywords: 8.0 overall (Listening 8.5, Reading 8.5, Writing 7.0, Speaking 7.0)

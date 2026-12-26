@@ -4,7 +4,7 @@ permalink: /cv/
 title: CV
 nav: true
 nav_order: 3
-cv_pdf: /cv/pdf/main.pdf
+cv_pdf: /assets/pdf/Abhishek_Sharma_CV.pdf
 cv_format: rendercv
-description: Curriculum vitae, education, experience, teaching, awards, and selected work.
+description: Research interests, education, publications, experience, projects, teaching, and awards of Abhishek Sharma.
 ---

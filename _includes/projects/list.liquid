@@ -4,11 +4,8 @@
   {% for group in projects %}
     {% for project in group.items %}
       <li>
-        <span class="project-year">{{ project.year }}</span>
-        <div>
-          <a href="{{ project.url | relative_url }}">{{ project.title }}</a>
-          <p>{{ project.description }}</p>
-        </div>
+        <a href="{{ project.url | relative_url }}">{{ project.title }}</a>
+        <p>{{ project.description }}</p>
       </li>
     {% endfor %}
   {% endfor %}

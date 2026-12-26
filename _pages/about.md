@@ -14,3 +14,8 @@ I'm a founding software engineer at [ZeroTB](https://zerotb.ai), where I design 
 Lately I've been building distributed systems from scratch. One of them is [Quasar](/projects/8_quasar/), a linearizable key value store that runs on Raft.
 
 I studied computer engineering at [IOE Pulchowk Campus](https://pcampus.edu.np/) on a full scholarship and graduated in 2024.
+
+<figure class="home-quote">
+  <blockquote>“It is impossible for anyone to begin to learn that which he thinks he already knows.”</blockquote>
+  <figcaption>— Epictetus, <cite>Discourses</cite> 2.17</figcaption>
+</figure>
