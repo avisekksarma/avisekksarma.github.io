@@ -31,10 +31,6 @@
   box-sizing: border-box;
 }
 
-.quiz.is-enhanced .quiz-fallback {
-  display: none;
-}
-
 .quiz-title {
   margin: 0 0 0.35rem;
   font-size: 1.35rem;
@@ -47,16 +43,6 @@
   margin: 0 0 1rem;
   color: var(--quiz-muted);
   line-height: 1.5;
-}
-
-.quiz-fallback-item {
-  border-top: 1px solid var(--quiz-border);
-  padding: 0.55rem 0;
-}
-
-.quiz-fallback summary {
-  cursor: pointer;
-  font-weight: 600;
 }
 
 .quiz-toolbar {
@@ -326,14 +312,4 @@
   .quiz-toggle .quiz-mode {
     flex: 1;
   }
-}
-
-.kv-figure,
-.kv-figure svg {
-  color: var(--global-text-color);
-}
-
-.kv-figure svg {
-  max-width: 100%;
-  height: auto;
 }
