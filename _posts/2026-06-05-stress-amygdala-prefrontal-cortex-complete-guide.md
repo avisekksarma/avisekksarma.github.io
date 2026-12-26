@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "Stress, the Amygdala, and the Prefrontal Cortex"
-description: "A deep but beginner-friendly guide to how stress changes the brain, how the amygdala and prefrontal cortex interact, and how to use this knowledge in real life."
+title: "The Amygdala and the Prefrontal Cortex"
+description: "How the amygdala and the prefrontal cortex interact, and how stress changes the balance between them."
 date: 2026-06-05
 categories: [Neuroscience, Psychology, Self-Improvement]
 tags: [neuroscience, psychology, stress]

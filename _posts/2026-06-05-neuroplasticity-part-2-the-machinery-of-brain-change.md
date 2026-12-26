@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "Neuroplasticity, Part 2: The Machinery of Brain Change"
-description: "An advanced but readable guide to neuroplasticity: synapses, dopamine, BDNF, myelin, critical periods, maladaptive plasticity, and self-directed brain change."
+title: "Neuroplasticity, Part 2"
+description: "The mechanisms behind neuroplasticity, including synapses, dopamine, BDNF, myelin, and critical periods."
 date: 2026-06-05
 categories: [Neuroscience, Learning]
 tags: [neuroscience, learning, brain]

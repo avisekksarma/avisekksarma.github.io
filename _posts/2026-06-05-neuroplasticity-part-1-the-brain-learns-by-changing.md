@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "Neuroplasticity, Part 1: The Brain Learns by Changing"
-description: "A beginner-friendly but deep guide to neuroplasticity: how the brain changes, how learning works, why habits form, and how to use plasticity in daily life."
+title: "Neuroplasticity, Part 1"
+description: "An introduction to neuroplasticity, covering how the brain changes with experience, how learning works, and how habits form."
 date: 2026-06-05
 categories: [Neuroscience, Learning]
 tags: [neuroscience, learning, brain]

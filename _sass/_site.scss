@@ -428,24 +428,81 @@ hr {
   }
 }
 
+/* Phones */
+
 @media (max-width: 600px) {
   body {
     font-size: 1.0625rem;
   }
 
-  .site-header nav {
-    margin-left: 0;
+  .container {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
   }
 
+  h1,
+  .post-title {
+    font-size: 1.8rem;
+  }
+
+  h2 {
+    margin-top: 2.1rem;
+    font-size: 1.3rem;
+  }
+
+  /* Links that are easy to tap, with the theme button at the right edge. */
+  .site-header {
+    gap: 0;
+    padding-top: 0.75rem;
+
+    .site-name {
+      padding: 0.4rem 0;
+    }
+
+    nav {
+      gap: 1rem;
+      width: 100%;
+      margin-left: 0;
+
+      a {
+        padding: 0.5rem 0;
+      }
+    }
+
+    #light-toggle {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      margin: 0 -0.85rem 0 auto;
+    }
+  }
+
+  /* The name sits beside the photo and the text starts below both. */
   .home-photo {
-    width: 8.25rem;
-    margin: 0.25rem 0 0.75rem 1rem;
+    width: min(9rem, 36vw);
+    margin: 0 0 1rem 1rem;
     padding: 0.4rem;
+
+    + h1 {
+      display: flex;
+      align-items: center;
+      min-height: min(9.5rem, 38vw);
+      margin: 0 0 1rem;
+      font-size: 2rem;
+
+      + p {
+        clear: both;
+      }
+    }
+  }
+
+  .home-links a {
+    display: inline-block;
+    padding: 0.3rem 0;
   }
 
   .dated-list li {
-    grid-template-columns: 1fr;
-    margin-bottom: 0.8rem;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    margin-bottom: 0.75rem;
   }
 
   .cv-entry-head,
@@ -460,5 +517,61 @@ hr {
 
   .cv-skill-list {
     margin-bottom: 0.7rem;
+  }
+
+  /* Phone browsers show one page of an embedded PDF or none, so keep the links only. */
+  .pdf-frame {
+    display: none;
+  }
+
+  /* The theme makes the whole post scroll sideways when it has a table. Scroll the table instead. */
+  .post .table-responsive {
+    overflow: visible;
+  }
+
+  .post table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .post img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Break long web addresses instead of widening the page. */
+  .post,
+  .footnotes {
+    overflow-wrap: anywhere;
+  }
+
+  .post table {
+    overflow-wrap: normal;
+  }
+
+  /* Figures use the full screen width, with larger labels so they stay readable. */
+  .fig {
+    margin: 1.5rem -1rem;
+
+    svg {
+      min-width: 0;
+
+      text[style*="font-size:13px"] {
+        font-size: 16px !important;
+      }
+
+      text[style*="font-size:14px"],
+      text[style*="font-size:15px"] {
+        font-size: 19px !important;
+      }
+
+      text[style*="font-size:16px"] {
+        font-size: 20px !important;
+      }
+
+      text.tight {
+        font-size: 16px !important;
+      }
+    }
   }
 }

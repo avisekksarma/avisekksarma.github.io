@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "Dopamine and Motivation"
-description: "A deep but beginner-friendly guide to dopamine and motivation: reward prediction error, wanting vs liking, effort, habits, addiction, procrastination, dopamine detox myths, and practical life design."
+title: "Dopamine and Reward Learning"
+description: "What dopamine does in the brain, including reward prediction error, wanting and liking, effort, and habits."
 date: 2026-06-06
 categories: [Neuroscience, Psychology, Self-Improvement]
 tags: [neuroscience, psychology, motivation]
