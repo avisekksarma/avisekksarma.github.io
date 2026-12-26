@@ -1,27 +1,18 @@
-# Blog index sections. Order here controls the nav and display order on /blog/.
-# `category` matches post.categories. `tag` matches post.tags (use one or the other).
+# Sections on /blog/, in display order. `category` matches post.categories.
+# Give each post a category from exactly one section so it is listed once.
 
-- id: systems
-  title: Systems
-  description: GPU serving, database internals, and what it costs to run these things on real hardware.
-  tag: systems
-
-- id: machine-learning
-  title: Machine Learning
-  description: How modern LLMs are trained, scaled, evaluated, and aligned.
+- id: llm-systems
+  title: Language models
   category: machine-learning
 
-- id: ar-vr
-  title: AR / VR
-  description: "Near-eye display optics: waveguides, holographic films, metasurfaces, and pancake lenses."
-  category: ar-vr
-
-- id: databases-backend
-  title: Databases & Backend
-  description: SQL, ACID, indexes, transactions, and production database engineering.
+- id: databases
+  title: Databases
   category: databases
+
+- id: optics
+  title: Optics
+  category: ar-vr
 
 - id: neuroscience
   title: Neuroscience
-  description: Plasticity, stress, dopamine, motivation, and how the mind gets stuck and unstuck.
   category: Neuroscience

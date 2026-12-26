@@ -2,11 +2,11 @@
 layout: project
 title: Topic Modeling for Nepali Political News
 description: Comparative evaluation of LDA, NMF, LSA, and BERTopic on Nepali political news, published at IEEE ICICT 2025.
-summary: Compared LDA, NMF, LSA, and BERTopic on a 2018–2023 corpus of Nepali political news. LDA produced more coherent topics than transformer models in this low-resource setting.
+summary: Compared LDA, NMF, LSA, and BERTopic on a 2018 to 2023 corpus of Nepali political news. LDA produced more coherent topics than transformer models in this low resource setting.
 importance: 1
 category: Research
 year: 2025
-dates: 2024–2025
+dates: 2024 to 2025
 venue: IEEE ICICT 2025
 authors: Abhishek Sharma, Aashish Adhikari, Manoj Khatri, Hrishav Khadka, Aman Shakya
 tech:
@@ -19,7 +19,7 @@ tech:
 paper: https://ieeexplore.ieee.org/document/11004776
 ---
 
-Undergraduate research. To our knowledge this is the first comparative study of these topic models on Nepali news.
+We did this research as undergraduates. To our knowledge it is the first study to compare these topic models on Nepali news.
 
 ### Abstract
 

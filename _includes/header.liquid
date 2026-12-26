@@ -1,0 +1,32 @@
+<header class="site-header container">
+  {% unless page.permalink == '/' %}
+    <a class="site-name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+  {% endunless %}
+  <nav aria-label="Main">
+    <a
+      href="{{ '/' | relative_url }}"
+      {% if page.permalink == '/' %}
+        aria-current="page"
+      {% endif %}
+      >About</a
+    >
+    {% assign nav_pages = site.pages | where: 'nav', true | sort: 'nav_order' %}
+    {% for p in nav_pages %}
+      <a
+        href="{{ p.url | relative_url }}"
+        {% if page.url contains p.url %}
+          aria-current="page"
+        {% endif %}
+      >
+        {{- p.title -}}
+      </a>
+    {% endfor %}
+    {% if site.enable_darkmode %}
+      <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme">
+        <i class="fa-half-sun-moon" id="light-toggle-system"></i>
+        <i class="fa-solid fa-moon" id="light-toggle-dark"></i>
+        <i class="fa-solid fa-sun" id="light-toggle-light"></i>
+      </button>
+    {% endif %}
+  </nav>
+</header>

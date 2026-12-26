@@ -1,11 +1,9 @@
 ---
 layout: page
 title: IT Club Technical Programs
-description: Campus technical community leadership and programming outreach
+description: Workshops and programming sessions I helped run as club secretary
 importance: 3
 category: Service
 ---
 
-**IT Club, Pulchowk Campus · Jan 2022 - May 2023** · Secretary
-
-Department representative for Electronics and Computer Engineering. Coordinated technical workshops and programming sessions for the campus computing community, including Git and design workshops, with outreach that engaged students beyond Pulchowk.
+I was secretary of the IT Club at Pulchowk Campus from January 2022 to May 2023, and represented the Electronics and Computer Engineering department. I coordinated technical workshops and programming sessions on campus, including ones on Git and design. Students from other campuses joined too.

@@ -13,22 +13,16 @@
   </div>
 
   {% unless e_org == blank and e_location == blank and e_extra == blank %}
+    {% assign e_meta = e_org | append: '|' | append: e_location | append: '|' | append: e_extra | split: '|' %}
     <p class="cv-entry-meta">
-      {% unless e_org == blank %}
-        <span class="cv-entry-org">{{ e_org }}</span>
-      {% endunless %}
-      {% unless e_org == blank or e_location == blank %}
-        <span class="cv-sep" aria-hidden="true">·</span>
-      {% endunless %}
-      {% unless e_location == blank %}
-        <span class="cv-entry-location">{{ e_location }}</span>
-      {% endunless %}
-      {% unless e_extra == blank %}
-        {% unless e_org == blank and e_location == blank %}
-          <span class="cv-sep" aria-hidden="true">·</span>
-        {% endunless %}
-        <span>{{ e_extra }}</span>
-      {% endunless %}
+      {%- assign e_sep = '' -%}
+      {%- for part in e_meta -%}
+        {%- unless part == '' -%}
+          {{ e_sep -}}
+          {{- part }}
+          {%- assign e_sep = ', ' -%}
+        {%- endunless -%}
+      {%- endfor -%}
     </p>
   {% endunless %}
 
@@ -44,11 +38,11 @@
     </ul>
   {% endif %}
 </article>
-{% assign e_title = "" %}
-{% assign e_url = "" %}
-{% assign e_dates = "" %}
-{% assign e_org = "" %}
-{% assign e_location = "" %}
-{% assign e_extra = "" %}
-{% assign e_summary = "" %}
-{% assign e_highlights = nil %}
+{% assign e_title = '' %}
+{% assign e_url = '' %}
+{% assign e_dates = '' %}
+{% assign e_org = '' %}
+{% assign e_location = '' %}
+{% assign e_extra = '' %}
+{% assign e_summary = '' %}
+{% assign e_highlights = null %}

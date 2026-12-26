@@ -44,24 +44,24 @@ cv:
         location: San Francisco, CA
         start_date: 2025-04
         end_date: present
-        summary: Early-stage startup building compliance automation.
+        summary: Early stage startup that automates compliance work.
         highlights:
-          - Built the core backend and APIs, including architecture and scaling decisions, for a compliance-automation product.
-          - Designed the production database, ran large data migrations, and integrated third-party services.
-          - Shipped RAG and LLM workflows with LangChain and LlamaIndex for automated data processing.
-          - Worked with product and engineering to prototype and ship backend features in a small team.
+          - Built the core backend and APIs for the product, including the architecture and scaling decisions.
+          - Designed the production database, ran large data migrations, and integrated outside services.
+          - Shipped RAG and LLM workflows with LangChain and LlamaIndex to automate data processing.
+          - Prototyped and shipped backend features with product and engineering in a small team.
 
       - company: Docsumo
         position: Associate Software Engineer, ML
         location: Kathmandu, Nepal
         start_date: 2024-04
         end_date: 2025-04
-        summary: Document AI and production ML for enterprise extraction.
+        summary: Production machine learning for extracting data from enterprise documents.
         highlights:
-          - Worked on the document extraction pipeline for key-value and OMR systems, from research through production APIs.
-          - Reduced key-value extraction latency by about 27% (7–8 seconds), improving throughput.
-          - Partnered with SRE on reliability and scale using GCP, Kubernetes, Docker, and Redis.
-          - Built Flask and MongoDB services for high-volume document processing.
+          - Worked on the document extraction pipeline for key value pairs and OMR, from research to production APIs.
+          - Cut key value extraction latency by about 27% (7 to 8 seconds), which improved throughput.
+          - Worked with the SRE team on reliability and scaling, using GCP, Kubernetes, Docker, and Redis.
+          - Built Flask and MongoDB services that process documents at high volume.
 
     Publications:
       - title: Topic Modeling for Nepali Political News Using Probabilistic, Algebraic and Transformer-Based Methods
@@ -156,7 +156,7 @@ cv:
         keywords: "Computer vision, NLP, transformers, RAG, production inference"
 
       - name: Distributed systems
-        keywords: "Raft, state-machine replication, linearizability, quorum commit, WAL, snapshots"
+        keywords: "Raft, state machine replication, linearizability, quorum commit, WAL, snapshots"
 
       - name: Data
         keywords: "PostgreSQL, MySQL, SQLite, MongoDB, Redis"
@@ -168,28 +168,33 @@ cv:
         keywords: "NumPy, Pandas, scikit-learn, spaCy, NLTK, gensim"
 
     Awards:
-      - title: Winner, LLM Category
-        date: 2023-12
-        awarder: Kathmandu University AI Competition
-        summary: Invoice extraction with LLMs, YOLO, and table transformers.
-
       - title: Winner, Generative AI Category
         date: 2024-01
         awarder: LOCUS Hack-A-Week
-        summary: Videolize, a text-to-video system.
+        summary: Won with Videolize, which turns text into video.
+
+      - title: Winner, LLM Category
+        date: 2023-12
+        awarder: Kathmandu University AI Competition
+        summary: Won with an invoice extraction system built on LLMs, YOLO, and table transformers.
+
+      - title: Golden Jubilee Scholarship
+        date: 2020
+        awarder: Embassy of India, Kathmandu
 
       - title: IOE Entrance Rank 34
         date: 2019
         awarder: Institute of Engineering
-        summary: Full undergraduate scholarship; 14,000+ candidates.
+        summary: Full undergraduate scholarship, out of 14,000+ candidates.
 
       - title: Rank 1, Electronics Department Entrance
         date: 2019
         awarder: Kathmandu University
 
-      - title: Golden Jubilee Scholarship
-        date: 2020
-        awarder: Embassy of India, Kathmandu
+      - title: College Topper, Grade 12
+        date: 2019
+        awarder: SOSHGS, Gandaki
+        summary: 3.85 GPA.
 
       - title: Position Holder, Budanilkantha Math League
         date: 2018
@@ -200,11 +205,6 @@ cv:
         date: 2017
         awarder: "+2 entrance examination"
         summary: First among 3,000+ students.
-
-      - title: College Topper, Grade 12
-        date: 2019
-        awarder: SOSHGS, Gandaki
-        summary: 3.85 GPA.
 
       - title: School Topper, SEE
         date: 2017
@@ -238,14 +238,14 @@ cv:
         location: Lalitpur, Nepal
         start_date: 2022-01
         end_date: 2023-05
-        summary: Department representative for Electronics and Computer Engineering. Helped organize Git and design workshops, including students from other campuses.
+        summary: Represented the Electronics and Computer Engineering department. Helped organize Git and design workshops, which students from other campuses also joined.
 
       - company: LOCUS, Pulchowk Campus
         position: Instructor
         location: Lalitpur, Nepal
         start_date: 2023
         end_date: 2023
-        summary: Helped design the Software Fellowship curriculum and taught mathematical foundations of machine learning to 100+ students.
+        summary: Helped design the Software Fellowship curriculum and taught the math behind machine learning to 100+ students.
 
       - company: IT Club & PDSC, Pulchowk Campus
         position: Programming Instructor

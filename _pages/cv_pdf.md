@@ -3,10 +3,8 @@ layout: page
 permalink: /cv/pdf/
 title: Resume
 nav: false
-description: PDF résumé — view in the browser or download.
+description: View my résumé in the browser or download it.
 ---
-
-{% include cv/styles.liquid %}
 
 <div class="pdf-page">
   <p class="pdf-toolbar">

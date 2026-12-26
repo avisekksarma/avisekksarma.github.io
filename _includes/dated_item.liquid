@@ -1,0 +1,4 @@
+<li>
+  <time datetime="{{ include.item.date | date: '%Y-%m-%d' }}">{{ include.item.date | date: '%b %Y' }}</time>
+  <a href="{{ include.item.url | relative_url }}">{{ include.item.title }}</a>
+</li>

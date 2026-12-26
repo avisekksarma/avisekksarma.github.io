@@ -1,7 +1,7 @@
 ---
 layout: project
 title: Invoice Information Extraction
-description: Layout-aware invoice extraction with YOLO, table transformers, and GPT-4 Vision. First place, LLM category, Kathmandu University AI Competition 2023.
+description: Extracts fields from invoices with YOLO, table transformers, and GPT-4 Vision. First place in the LLM category, Kathmandu University AI Competition 2023.
 summary: End-to-end extraction of structured invoice fields, combining layout detection, table recovery, and a vision-language model.
 importance: 2
 category: Research
@@ -13,12 +13,8 @@ tech:
   - Table Transformers
 ---
 
-An end-to-end system for extracting structured fields from invoices under varied layouts and scan quality.
+This system pulls structured fields out of invoices, whatever their layout or scan quality.
 
-### Methods
+YOLO finds the regions on the page, table transformers recover the table structure, and GPT-4 Vision reads the fields.
 
-The pipeline combines **YOLO** for region detection, **table transformers** for structure recovery, and **GPT-4 Vision** for semantic field extraction.
-
-### Outcome
-
-First place, LLM category at the **Kathmandu University AI Competition 2023**.
+It won first place in the LLM category at the Kathmandu University AI Competition 2023.

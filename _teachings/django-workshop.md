@@ -1,13 +1,11 @@
 ---
 layout: page
 title: Web Development with Django
-description: Large-scale workshop series on Django application development
+description: Workshop series on building web apps with Django
 importance: 2
 category: Workshops
 ---
 
-**PDSC & IT Club, Pulchowk Campus · 2021-2022** · Programming Instructor
+I taught this workshop series for PDSC and the IT Club at Pulchowk Campus from 2021 to 2022. It ran over several sessions and covered models, views, templates, authentication, and the basics of deployment.
 
-A multi-session workshop introducing web application development with **Django**, covering models, views, templates, authentication, and deployment basics.
-
-The primary offering reached **250+** students. A companion in-person workshop on **Git** and **GitHub** workflows served an additional **40+** participants.
+More than 250 students took the main workshop. I also taught an in person workshop on Git and GitHub to over 40 people.

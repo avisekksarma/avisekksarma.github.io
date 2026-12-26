@@ -1,11 +1,9 @@
 ---
-layout: projects
+layout: page
 title: Projects
 permalink: /projects/
-description: Selected research and engineering projects.
 nav: true
-nav_order: 2
-display_categories: [Engineering, Research]
+nav_order: 1
 ---
 
 {% include projects/list.liquid %}

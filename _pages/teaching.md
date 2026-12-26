@@ -2,11 +2,11 @@
 layout: page
 permalink: /teaching/
 title: Teaching
-description: Instruction, workshops, and mentoring in computer science and machine learning.
-nav: true
+description: Courses and workshops I taught as an undergraduate.
+nav: false
 nav_order: 4
 ---
 
-I have taught and mentored undergraduate students through fellowship programs and campus technical communities at IOE Pulchowk Campus, with an emphasis on foundational machine learning, web systems, and software engineering practice.
+I taught and mentored other undergraduates at IOE Pulchowk Campus through a fellowship program and the campus tech clubs. Most of it was machine learning basics, web development, and software engineering practice.
 
 {% include courses.liquid %}

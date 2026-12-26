@@ -1,114 +1,65 @@
 ---
 layout: post
 title: "Batching LLM Inference"
-subtitle: "How servers keep a GPU busy across many requests."
 date: 2026-09-22
 categories: [Tech, machine-learning, llm]
 tags: [machine-learning, llm, systems, inference, batching]
-reading_time: 12
-description: "A GPU streams the same weights for one request or many, so batching is cheap until compute catches up. Continuous batching keeps those slots full as requests finish. KV-cache memory is usually what caps the batch."
-featured: true
+description: "How servers run many requests at once, why static batching wastes the GPU, and what continuous batching changes."
 ---
 
-You can't serve an LLM one request at a time. That is too slow, and it leaves an expensive GPU idle. Production serving systems (vLLM, TensorRT-LLM, SGLang) exist mostly to keep the GPU busy across many requests without making any single one wait forever. The starting point is **batching**. How you batch changes the outcome a lot. Done well, you go from one request at a time to thousands of tokens per second.
+Serving an LLM one request at a time leaves an expensive GPU mostly idle. Systems like vLLM, TensorRT-LLM and SGLang exist largely to keep it busy with many requests at once, without making any one of them wait too long. The basic tool is batching, and how you do it makes a big difference.
 
-## Two workers, one step
+## Why batching works
 
-Every step of text generation produces one new token for every request currently being served. Two things happen inside the chip at once:
+Each step of generation produces one new token for every request being served. In that step the GPU does two things at the same time. It reads the model's weights from memory, and it multiplies them with the token vectors. The step takes as long as the slower of the two.
 
-- **The mover** streams the model's weights from memory to the compute units.
-- **The calculator** does the actual arithmetic (matrix multiplications) using those weights.
-
-They run in parallel, so a step takes as long as whichever one is slower. That is why batching works.
-
-For one request, computing one layer means fetching a weight matrix `W` and multiplying it by a token vector. If you stack B requests' token vectors into one matrix and multiply by the same `W`, the calculator does B times more work, but the mover fetches the same weights only once. Same trip whether you use the weights for one request or thirty.
-
-That gives a simple cost model for one decode step:
+Say the model has $$P$$ parameters, stored in two bytes each. Reading them is $$2P$$ bytes, whatever the batch size. The math is about $$2P$$ FLOPs per token, one multiply and one add for each parameter, so a batch of $$B$$ requests needs $$2PB$$.
 
 ```
-step time ≈ a + b·B
+read time = 2P / memory bandwidth
+math time = 2P·B / compute speed
 ```
 
-where **a** is the (roughly fixed) cost of moving the weights, and **b** is the small extra cost each added request adds.
+With a small batch the read is slower, and adding a request changes almost nothing. You make the same trip to memory whether the weights are used for one request or thirty. With a large batch the math is slower, and every new request makes the step longer.
 
-### Where a and b actually come from
+Set the two equal and the $$2P$$ cancels. What is left is $$B$$ = compute speed / memory bandwidth, so the size of the model doesn't matter, only the GPU. According to [NVIDIA](https://www.nvidia.com/en-us/data-center/a100/), an 80 GB A100 does about 312 trillion FLOPs per second and reads about 2 trillion bytes per second. That gives a batch of 312 / 2 = 156. [This post](/blog/2026/transformer-inference-arithmetic-part-1/) goes through the calculation in more detail.
 
-Say the model has P parameters, stored in 16-bit precision (2 bytes each).
+Going far beyond that point isn't useful. The total number of tokens per second barely goes up, and each user gets their answer more slowly.
 
-- **Bytes the mover must carry per step:** 2P (the weights), independent of B.
-- **FLOPs the calculator must do per token:** about 2P (one multiply and one add per parameter), so 2P·B for a batch of B.
+## Static batching
 
-So:
+The simplest way to batch is to collect a few requests, run them together, and return when all of them are done. This is static batching, and it wastes a lot of GPU time.
 
-```
-mover time      = 2P / memory_bandwidth        (flat, doesn't depend on B)
-calculator time = 2P·B / peak_FLOPs            (grows with B)
-step time       = whichever is larger
-```
+Think of a bus that doesn't let anyone on or off until every passenger has reached their stop. It keeps driving with the seats of people who arrived long ago still blocked.
 
-<img src="/assets/img/batching-llm-inference/01-mover-calculator.svg" alt="Weights are read once per step by the mover; B token vectors add 2P·B FLOPs for the calculator. Step time is whichever is slower, about a + b·B." style="width: 100%; max-width: 54rem; height: auto; display: block; margin: 1.5rem auto;" />
+Requests don't all have the same length, so the batch runs for as long as its longest one. If one answer is 2,000 tokens and the rest are 100, the batch runs for 2,000 steps. The short ones are done after 100 of them, so their slots do nothing for the other 1,900, which is 95% of the time. A request that arrives just after the batch has started waits for all of it to finish before it even begins.
 
-At small B, the mover is the bottleneck and step time barely moves as B grows. Batching is nearly free. At large B, the calculator becomes the bottleneck and step time grows roughly in proportion to B. The two lines cross at a specific batch size:
+## Continuous batching
 
-```
-2P / bandwidth = B* · 2P / peak_FLOPs
-        →  B* = peak_FLOPs / bandwidth
-```
+The [Orca paper](https://www.usenix.org/conference/osdi22/presentation/yu) fixes this by making the decision at every step instead of once per batch. After each step, the finished requests leave and waiting ones take their place. People get on and off at every stop.
 
-P cancels out. The crossover point depends only on the hardware, not the model. For an A100 (≈312 TFLOPS, ≈2 TB/s bandwidth), that's B\* ≈ 312e12 / 2e12 ≈ **156**. Below that, adding requests to a batch costs almost nothing in latency. Above it, each extra request costs close to its full price.
+Here are the same eight requests in four slots, done both ways. The width of a box is how many steps that request needs. A needs 2, B needs 8, and so on.
 
-<img src="/assets/img/batching-llm-inference/05-crossover-chart.svg" alt="Mover time is a flat line. Calculator time rises with batch size B and crosses it at B*. Step time is whichever line is higher." style="width: 100%; max-width: 48rem; height: auto; display: block; margin: 1.5rem auto;" />
+<figure class="fig" markdown="0">{% include figures/static-vs-continuous.svg %}</figure>
 
-The flat line dominates early. That is the free-batching region. Once the rising line overtakes it (around B\*), every extra request starts costing close to full price in step time.
+With static batching, the first four requests take 8 steps, because B needs 8. Only then can E, F, G and H start, and they take 4 more because of G. That is 12 in total. With continuous batching, E starts as soon as A is done, F takes over from C, and so on. By the time B finishes after 8 steps, all the others are done too.
 
-**Why not just push B into the thousands?** Total throughput keeps climbing as B grows. It approaches a ceiling of `1/b` tokens/sec but never quite reaches it, since gains shrink with each doubling. Per-request speed is `1/(a + b·B)`, and that keeps falling as B gets larger. The operator sees more aggregate tokens/sec. Each user's stream gets slower. In practice you stop well before that, usually because memory runs out first (more on that below), and because nobody wants their own response crawling so the aggregate number looks better.
+## The problem with attention
 
-## The static batching problem
+Swapping requests in and out sounds easy, but the requests in a batch are now all at different points. One has 5 tokens in its KV cache, another has 900.
 
-The naive way to batch is: collect N requests, run them together, and don't return anything until every one has finished. This is **static batching**, and it wastes GPU time.
+For most of the model this doesn't matter. The linear layers handle each token on its own with the same weights, so you can stack one token from each request and do a single matrix multiply. In attention, each request has to look at its own cache, and caches of different lengths don't stack into one neat matrix.
 
-Think of a bus that cannot let anyone off, or anyone new on, until every current passenger has reached their stop. The bus keeps driving and paying the fixed per-step cost, but seats of people who already arrived sit empty.
+Orca's answer is selective batching. The linear layers run on the whole batch, and attention runs separately for each request.
 
-If a batch's requests have output lengths `L₁, L₂, ..., Lₙ`, the batch runs for `max(L)` steps, but only produces `mean(L)` steps' worth of _useful_ work per slot on average. So:
+<figure class="fig" markdown="0">{% include figures/selective-batching.svg %}</figure>
 
-```
-slot utilization = mean(L) / max(L)
-```
+You lose little by doing this. The point of batching is to share the read of the weights, and attention over the cache has no weights to share.
 
-A mix of very short and very long requests (a **bimodal** mix) is the worst case. `max(L)` stays high because of the long outliers. `mean(L)` stays low because most requests finish quickly and then occupy a dead seat. A request that arrives right after a batch starts also has to wait for the _entire_ batch to finish before it even begins. That is head-of-line blocking.
+## What limits the batch
 
-**Continuous (iteration-level) batching**, from the Orca paper, fixes this. At _every step_, the scheduler checks which requests just finished, evicts them, and admits new ones from the queue. People get on and off at every stop, not only at the end of the line.
+In practice you rarely get to a batch of 156, because the GPU runs out of memory first. Every request keeps its KV cache in GPU memory until it is finished. The cache grows with every token, and unlike the weights, every request needs its own.
 
-Here's the same eight requests (four batch slots, lengths A=2, B=8, C=3, D=4 present at the start, E=3/F=2/G=4/H=2 arriving mid-flight) run both ways:
+Orca makes this worse, because it reserves space for the longest possible answer when a request comes in. Say a request is allowed 512 tokens but its answer ends after 40. It holds space for the other 472 until it ends, and nobody else can use them. [PagedAttention](/blog/2026/paged-attention/), the idea behind vLLM, fixes that by handing out the memory in small blocks as it is needed.
 
-<img src="/assets/img/batching-llm-inference/02-static-batching.svg" alt="Static batching with four slots: idle red seats after A, C, and D finish, and requests E-H cannot start until B, the longest request, finishes at step 8. Twelve steps to clear eight requests." style="width: 100%; max-width: 54rem; height: auto; display: block; margin: 1.5rem auto;" />
-
-<img src="/assets/img/batching-llm-inference/03-continuous-batching.svg" alt="Continuous batching with the same eight requests and four slots: each new request fills a seat the moment it frees, and the queue clears in eight steps." style="width: 100%; max-width: 42rem; height: auto; display: block; margin: 1.5rem auto;" />
-
-_(Red bars are idle slots: GPU time paid for but wasted. Static batching can't start E-H until B, the longest request, finishes. Continuous batching drops each new request into a slot the moment it frees up.)_
-
-Same eight requests, four slots, same finish order. Continuous batching clears the queue a third faster by never leaving a slot empty when work is waiting.
-
-## Why continuous batching isn't that simple
-
-Swapping requests in and out mid-flight sounds easy until you look at what happens _inside_ a step. The linear/MLP layers use the same shared weight matrices for every request, so they batch naturally: stack every request's token into one matrix and do one matmul. **Attention is different.** Each request looks back at its own key/value cache, and every request has a different cache length by now, since they joined the batch at different times and have generated different numbers of tokens. You can't concatenate ragged-length caches into one clean matrix operation.
-
-Orca's answer is **selective batching**: batch what can be batched (the linear layers) and compute attention separately, per request, in the same step.
-
-<img src="/assets/img/batching-llm-inference/04-selective-batching.svg" alt="Requests A, B, and C each contribute one new token. Linear layers and MLP batch all three against shared weights; attention runs separately on each request's own KV cache (5, 2, and 9 tokens); then linear layers batch again." style="width: 100%; max-width: 48rem; height: auto; display: block; margin: 1.5rem auto;" />
-
-This split is what makes continuous batching possible. Every request can join or leave the batch at the linear-layer stage, because those layers don't care about sequence length. Only attention needs each request's own history, and that is handled request by request anyway.
-
-## The limit in practice
-
-Aggregate throughput never technically falls, and the compute crossover B\* is an inflection point, not a wall. So what actually stops a real system from cranking the batch size up?
-
-**Memory.** Every request in the batch holds its own key/value cache, and that cache grows with every token generated. It has to sit in GPU memory the whole time the request is being served, and it is not shared between requests the way weights are. Long before compute becomes the bottleneck, the batch runs out of room to hold everyone's cache. There is a smaller wrinkle too: a newly admitted request has to process its entire prompt in one shot on its first step (called _prefill_), which is much heavier than a normal decode step and briefly slows down every other request sharing that step. Real systems have tricks for smoothing that out.
-
-Orca solved the empty-seat problem. Its remaining flaw is that it reserves worst-case KV memory per request: `max_tokens` slots at admission, even if the request only uses a fraction of them. The empty reserved space still blocks new admissions.
-
-<img src="/assets/img/batching-llm-inference/06-orca-kv-reservation.svg" alt="Three requests each reserve 512 KV slots. Only 40, 300, and 120 slots are actually used. The empty reserved space blocks new admissions." style="width: 100%; max-width: 48rem; height: auto; display: block; margin: 1.5rem auto;" />
-
-[PagedAttention](/blog/2026/paged-attention/) (vLLM) is the next step: allocate KV in small blocks as the request grows, instead of reserving the worst case up front.
-
-Short version: batching is nearly free up to a point set by the ratio of your hardware's compute speed to its memory bandwidth. Past that point every added request costs close to full price in latency. In nearly every real deployment, what caps batch size isn't compute. It's running out of memory for everyone's growing cache. Orca keeps the seats full. PagedAttention is how the industry stopped paying for empty ones.
+There is one more problem. A new request has to process its whole prompt before it can join the others, and that step is much heavier than a normal one. Everyone else in the batch waits for it. [Prefill vs Decode](/blog/2026/prefill-vs-decode/) covers what can be done about it.

@@ -1,14 +1,15 @@
-<div class="projects-list">
-{% for category in page.display_categories %}
-{% assign categorized_projects = site.projects | where: "category", category %}
-{% assign sorted_projects = categorized_projects | sort: "importance" %}
-{% if sorted_projects.size > 0 %}
-<section class="projects-section" id="{{ category | slugify }}">
-<h2>{{ category }}</h2>
-{% for project in sorted_projects %}
-{% include projects/entry.liquid %}
-{% endfor %}
-</section>
-{% endif %}
-{% endfor %}
-</div>
+{%- comment -%} Papers are listed under Publications on the home page, so they are skipped here. {%- endcomment -%}
+{% assign projects = site.projects | where_exp: 'p', 'p.paper == nil' | sort: 'importance' | group_by: 'year' | sort: 'name' | reverse %}
+<ul class="project-list">
+  {% for group in projects %}
+    {% for project in group.items %}
+      <li>
+        <span class="project-year">{{ project.year }}</span>
+        <div>
+          <a href="{{ project.url | relative_url }}">{{ project.title }}</a>
+          <p>{{ project.description }}</p>
+        </div>
+      </li>
+    {% endfor %}
+  {% endfor %}
+</ul>

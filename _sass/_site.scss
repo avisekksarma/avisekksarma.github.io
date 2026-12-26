@@ -1,0 +1,412 @@
+/*******************************************************************************
+ * Site design: one typeface, one column, one accent colour.
+ ******************************************************************************/
+
+:root {
+  --fig-warm: #b4532a;
+  --global-bg-color: #f7f8fa;
+  --global-text-color: #1c2127;
+  --global-text-color-light: #59626e;
+  --global-theme-color: #1a4b8c;
+  --global-hover-color: #1a4b8c;
+  --global-divider-color: #d9dde3;
+  --global-code-bg-color: #eceff3;
+}
+
+html[data-theme="dark"] {
+  --fig-warm: #e0956f;
+  --global-bg-color: #14171b;
+  --global-text-color: #d6dade;
+  --global-text-color-light: #98a1ac;
+  --global-theme-color: #8db8ec;
+  --global-hover-color: #8db8ec;
+  --global-hover-text-color: #14171b;
+  --global-divider-color: #323840;
+  --global-code-bg-color: #20252b;
+  --global-card-bg-color: #1a1e23;
+}
+
+/* Type */
+
+body {
+  font-family: "STIX Two Text", "Times New Roman", serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h1,
+.post-title {
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.4rem;
+}
+
+h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+h4,
+h5,
+h6 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+b,
+strong {
+  font-weight: 600;
+}
+
+article a,
+.post a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+blockquote {
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--global-divider-color);
+  font-size: inherit;
+}
+
+hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--global-divider-color);
+}
+
+:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 3px;
+}
+
+/* Header and footer */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 2rem;
+  padding-top: 1.75rem;
+
+  a {
+    color: var(--global-text-color);
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current] {
+      color: var(--global-theme-color);
+    }
+  }
+
+  .site-name {
+    font-weight: 600;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-left: auto;
+  }
+
+  #light-toggle {
+    width: auto;
+    font-size: 1rem;
+    transform: none;
+  }
+}
+
+.site-footer {
+  margin-top: 4rem;
+  padding-bottom: 2.5rem;
+  color: var(--global-text-color-light);
+  font-size: 0.95rem;
+}
+
+.post-header {
+  margin-bottom: 1.75rem;
+}
+
+.post .post-meta {
+  margin: 0;
+  color: var(--global-text-color-light);
+  font-size: 1rem;
+
+  time {
+    color: inherit;
+  }
+}
+
+/* Home */
+
+.home-photo {
+  float: right;
+  width: 11.5rem;
+  height: auto;
+  margin: 0.4rem 0 1.25rem 2.25rem;
+  border-radius: 3px;
+}
+
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.4rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lists with a date column: home, writing, projects */
+
+.dated-list,
+.project-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    margin-bottom: 0.45rem;
+  }
+
+  time,
+  .project-year {
+    color: var(--global-text-color-light);
+  }
+}
+
+.project-list {
+  li {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    margin-bottom: 1.25rem;
+  }
+
+  p {
+    margin: 0.1rem 0 0;
+  }
+}
+
+/* Figures in posts. The SVGs are inlined so they follow the theme colours. */
+
+.fig {
+  margin: 2rem 0;
+  overflow-x: auto;
+
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 32rem;
+    max-width: 42rem;
+    height: auto;
+    margin: 0 auto;
+    font-family: inherit;
+  }
+}
+
+/* Publications */
+
+.publications {
+  margin-top: 0;
+
+  .row {
+    display: block;
+    margin: 0;
+  }
+
+  [class*="col-"] {
+    max-width: none;
+    padding: 0;
+  }
+
+  ol.bibliography li {
+    .title {
+      font-weight: 400;
+    }
+
+    .author > em {
+      border: 0;
+      font-weight: 600;
+    }
+
+    .links {
+      display: flex;
+      gap: 1.1rem;
+
+      a.btn {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--global-theme-color);
+        font: inherit;
+        text-transform: none;
+      }
+    }
+
+    .hidden {
+      font-size: 1rem;
+      text-align: left;
+
+      p {
+        margin: 0.75rem 0;
+        line-height: 1.55;
+      }
+    }
+
+    div.abstract.hidden,
+    div.abstract.hidden.open {
+      border: 0;
+    }
+  }
+}
+
+/* CV */
+
+.cv-page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cv-entry {
+  margin-bottom: 1.5rem;
+}
+
+.cv-entry-head,
+.cv-compact li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
+.cv-entry-title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.cv-entry-dates {
+  flex: none;
+  color: var(--global-text-color-light);
+}
+
+.cv-entry-meta,
+.cv-compact-meta {
+  color: var(--global-text-color-light);
+}
+
+.cv-entry-meta,
+.cv-entry-summary {
+  margin: 0;
+}
+
+.cv-entry-points {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.cv-compact,
+.cv-inline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-compact li {
+  margin-bottom: 0.6rem;
+}
+
+.cv-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.cv-skills {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+}
+
+.pdf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+}
+
+.pdf-frame {
+  width: 100%;
+  height: 82vh;
+  border: 1px solid var(--global-divider-color);
+}
+
+/* Teaching */
+
+.courses .course-list {
+  display: block;
+
+  .course-item {
+    margin-bottom: 1.25rem;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 1.0625rem;
+  }
+
+  .site-header nav {
+    margin-left: 0;
+  }
+
+  .home-photo {
+    width: 7.5rem;
+    margin: 0.25rem 0 0.75rem 1.25rem;
+  }
+
+  .dated-list li {
+    grid-template-columns: 1fr;
+    margin-bottom: 0.8rem;
+  }
+
+  .cv-entry-head,
+  .cv-compact li {
+    display: block;
+  }
+
+  .cv-skills {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .cv-skill-list {
+    margin-bottom: 0.7rem;
+  }
+}

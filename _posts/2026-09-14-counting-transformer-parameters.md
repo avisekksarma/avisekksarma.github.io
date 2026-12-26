@@ -1,118 +1,52 @@
 ---
 layout: post
 title: "Counting Transformer Parameters"
-subtitle: "The 12 d² shortcut, a 7B worked example, and why those weights take about 14 GB to load."
 date: 2026-09-14
 categories: [Tech, machine-learning, llm]
 tags: [machine-learning, llm, transformers]
-reading_time: 5
-description: "How to count the parameters in a decoder-only Transformer: tokenizer vs embedding, 12 d_model² per block, a 7B example, and the difference between weight memory and KV-cache."
-featured: true
+description: "Where the 7 billion numbers in a 7B model are, and why loading them takes about 14 GB."
 ---
 
-When a model card says **7B**, it is counting learned numbers: the parameters. Those numbers are what you load onto a GPU before the model writes a single token. This post is a short count of where they live, why a block is about `12 d²` weights, and why a 7B model is roughly 14 GB in memory.
+A 7B model has about seven billion learned numbers in it. This post counts where they are. The method is from [kipply's parameter counting post](https://kipp.ly/p/transformer-param-count), applied to a different model. It is worth doing once by hand, because the memory a model needs and the speed it runs at both follow from this count.
 
-The stack below is the GPT-style picture from [Illustrated GPT-2](https://jalammar.github.io/illustrated-gpt2/) and the [How Transformer LLMs Work](https://www.deeplearning.ai/courses/how-transformer-llms-work) course with Jay Alammar and Maarten Grootendorst. The counting trick is from [kipply's parameter-counting note](https://kipp.ly/p/transformer-param-count).
+I'm assuming you know roughly what a GPT style transformer looks like. If not, read [The Illustrated GPT-2](https://jalammar.github.io/illustrated-gpt2/) first.
 
----
+## One block
 
-## 1. The architecture
+Every token is a vector of length $$d$$, and it keeps that length all the way through the model. A block has two parts, attention and an MLP.
 
-[Jay Alammar's Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) is the 2017 **encoder–decoder** (built for translation). GPT-style LLMs drop the encoder. What you actually run is a **decoder-only** stack, the same shape as the figure you know from *How Transformer LLMs Work*: tokenizer at the **top**, `N` blocks, LM head, then `P(next token)` at the **bottom**.
+Attention has four matrices. $$W_q$$, $$W_k$$ and $$W_v$$ make the queries, keys and values, and $$W_o$$ projects the result back. The heads don't add anything to the count. With 32 heads, each head works on a slice of width $$d/32$$, so all of them together are still one $$d \times d$$ matrix. That gives $$4d^2$$ parameters.
 
-<img src="/assets/img/transformer-param-count/00-decoder-stack.svg" alt="Decoder-only LLM: tokenizer and tokens at the top, embeddings, stacked blocks 1 to N, LM head, then P(next token) at the bottom. One block is masked self-attention plus an MLP." style="max-width: 36rem; width: 100%; height: auto; display: block; margin: 1.25rem auto;" />
+The MLP goes from $$d$$ up to $$4d$$ and back down to $$d$$, so it has two matrices of $$4d^2$$ each, or $$8d^2$$ in total. So two thirds of a block is the MLP, even though attention gets most of the discussion.
 
-Each block does the same two jobs, then the next block gets the result. Attention is **masked** (causal), so a token can only read earlier tokens, never the future. Residuals keep the vector width equal to `d` all the way through.
+One block is then
 
----
+$$4d^2 + 8d^2 = 12d^2$$
 
-## 2. Three stages
+There are also layer norms and sometimes biases, but those are vectors of length $$d$$. Next to $$d^2$$ they are nothing.
 
-The same model, left to right, as three stages.
+## The whole model
 
-![Decoder-only Transformer: tokenizer and embedding, one transformer block with attention and MLP, then the language-model head](/assets/img/transformer-param-count/01-architecture.svg)
+Let's make up a model with $$d = 4096$$, 32 blocks, and a vocabulary of 65,536 tokens. One block is $$12 \times 4096^2 \approx 201$$ million parameters, and 32 of them are $$32 \times 201$$ million, or about 6.44 billion.
 
-**Tokenizer.** Text becomes token IDs — integers into a vocabulary. `the cat sat` might become `464, 3797, 3332`. The tokenizer does **not** create the 4096-dimensional vectors. It only picks IDs.
+The embedding table has one row of length $$d$$ per vocabulary entry, so it adds $$65536 \times 4096 \approx 268$$ million. That brings us to 6.7 billion. At the other end, the model needs a matrix to turn the last vector into a score for every vocabulary entry. Some models reuse the embedding table for this. If this one doesn't, add another 268 million and we are at 7.0 billion.
 
-**Embedding.** Each ID is a lookup in a table of size `V × d`. That table is the first real parameter matrix. After this step, every token is a vector of length `d = d_model` (4096 in the example below). From here on, that width stays `d`.
+In general, for $$L$$ blocks and a vocabulary of size $$V$$,
 
-**Blocks, then the LM head.** Those vectors go through the same block `N` times. Each copy has its own weights. Inside a block, **masked self-attention** lets a token read earlier tokens (not future ones), then the **MLP** processes each token by itself. Residual connections add the block's input back after each sublayer, which is why the vector size never changes.
+$$P \approx 12\,L\,d^2 + V d$$
 
-Then a linear map `d → V` turns the **last token's** vector into one score per vocabulary entry. Softmax makes that a next-token distribution.
+## Checking it on Llama 2 7B
 
----
+Llama 2 7B also has $$d = 4096$$ and 32 blocks, but its MLP is different. It uses SwiGLU, which has three matrices instead of two, with a hidden size of 11,008 instead of $$4d = 16384$$.
 
-## 3. The six matrices that are almost the whole model
+The attention part is still $$4d^2 \approx 67.1$$ million. The MLP is $$3 \times 4096 \times 11008 \approx 135.3$$ million, and $$8d^2$$ would have been 134.2 million. The odd hidden size was picked so that three matrices cost about the same as the usual two. For that, each one has to be two thirds of the usual size, and two thirds of 16,384 is 10,923. Rounding up to the next multiple of 256 gives 11,008. This is why the $$12d^2$$ rule still works.
 
-Open one block and almost every parameter is in six matrices.
+One block is then $$67.1 + 135.3 = 202.4$$ million, and 32 of them are 6.48 billion. The vocabulary has 32,000 entries, and the input and output tables are separate, so together they add $$2 \times 32000 \times 4096 \approx 262$$ million. The total is 6.74 billion, which is the real parameter count of the model.
 
-![Attention has four d by d matrices; the MLP has d by 4d and 4d by d; together that is 12 d squared per block](/assets/img/transformer-param-count/02-parameter-count.svg)
+The rule does break for some models. Newer ones often use grouped-query attention, which makes $$W_k$$ and $$W_v$$ smaller, and mixture of experts models have many MLPs per block. You can still count them the same way, one matrix at a time.
 
-**Attention: `4 d²`.** Four projections `Wq`, `Wk`, `Wv`, `Wo`. People talk about heads, but in the usual design
+## From parameters to gigabytes
 
-$$n_{\text{heads}} \cdot d_{\text{head}} = d$$
+Weights are usually stored in 16 bits, which is two bytes per number. So a 7B model takes 7 billion × 2 bytes, or about 14 GB. In 8 bits it is one byte per number and 7 GB, and in 4 bits it is half a byte and 3.5 GB.
 
-so each of those four matrices is `d × d`. That is `4 d²`.
-
-**MLP: `8 d²`.** Two matrices: expand `d → 4d`, then contract `4d → d`. That is `2 × 4 d² = 8 d²`. The factor of four is the original Transformer convention. It is still the right first-order picture.
-
-Add them:
-
-$$\text{parameters per block} \approx 12\, d^2$$
-
-LayerNorm and biases exist. They are `O(d)` per block, not `O(d²)`. On a 7B-class model they are a rounding error, so the `12 d²` rule can ignore them.
-
-The embedding table is extra: `V × d`. The LM head is another `d × V`. Some models share those two (tied embeddings); some do not. Either way that is hundreds of millions, not the billions.
-
----
-
-## 4. A 7B worked example
-
-Take `d = 4096`, `N = 32` blocks, `V = 65,536`.
-
-Per block:
-
-$$12 \times 4096^2 = 12 \times 16{,}777{,}216 \approx 201\text{M}$$
-
-All blocks:
-
-$$201\text{M} \times 32 \approx 6.44\text{B}$$
-
-Embeddings:
-
-$$65{,}536 \times 4096 \approx 268\text{M}$$
-
-Total ≈ **6.7B** parameters. That is a "7B model". If the LM head is not tied, add another 268M — still about 7B.
-
-So the whole count is:
-
-$$\text{parameters} \approx 12\, N\, d^2 + V\, d$$
-
-Modern variants move the constant a little (grouped-query attention shrinks `Wk` and `Wv`; SwiGLU uses three MLP matrices instead of two). They do not change the picture: almost all the weights are still `O(N d²)`, plus a vocabulary table.
-
----
-
-## 5. Memory: weights vs KV cache
-
-Each parameter occupies a few bytes:
-
-| Precision   | Bytes / param | 7B weights |
-| ----------- | ------------- | ---------- |
-| FP32        | 4             | ~28 GB     |
-| FP16 / BF16 | 2             | ~14 GB     |
-| INT8        | 1             | ~7 GB      |
-| INT4        | 0.5           | ~3.5 GB    |
-
-The number people quote for loading a 7B model in half precision:
-
-$$7\text{B} \times 2 \text{ bytes} \approx 14\text{GB}$$
-
-That is **static weight memory**: what you need to load the model at all.
-
-**KV cache is separate.** During generation the model stores keys and values for tokens it has already seen, so it does not recompute attention from scratch. That memory grows with sequence length. A model that *fits* at 14 GB can still run out of memory on a long prompt. The weights do not grow as you generate; the cache does.
-
----
-
-## The one number to keep
-
-Count `12 N d² + V d`, multiply by bytes per parameter, and you know the GPU memory to **load** the LLM. Activations and the KV cache are extra, and they depend on batch size and context length — not on the parameter count on the model card.
+That is only what it takes to load the model. While generating, the model also keeps keys and values for every token it has seen so far (the KV cache), and that grows as the text gets longer. This is why a model that loads fine can still run out of memory on a long prompt. [The next post](/blog/2026/transformer-inference-arithmetic-part-1/) works out how big that cache gets and what it does to speed.
