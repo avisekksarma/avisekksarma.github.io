@@ -8,8 +8,6 @@ pagination:
   enabled: false
 ---
 
-I only write about things I've read. I used AI tools on many of these notes, mainly to draw diagrams, help with explanations, and pull my notes and chats on a topic into one place.
-
 {% for section in site.data.blog_sections %}
 
 <h2 id="{{ section.id }}">{{ section.title }}</h2>

@@ -1,432 +1,146 @@
 ---
 layout: post
-title: "ACID Properties Demystified"
-subtitle: "Atomicity, Consistency, Isolation, Durability: explained clearly with real examples, all four anomalies, and a practical guide on which isolation level to actually use."
+title: "ACID and Isolation Levels"
 date: 2026-05-01
 categories: [Tech, databases, backend]
 tags: [databases, backend, systems, sql]
-reading_time: 14
-description: "Atomicity, Consistency, Isolation, Durability: explained clearly with real examples, all four anomalies, and a practical guide on which isolation level to actually use."
+description: "What the four ACID guarantees promise, the bugs that isolation levels allow, and how to choose a level."
 ---
 
-If you've worked with databases for more than a week, you've heard the acronym ACID. Most engineers know it stands for Atomicity, Consistency, Isolation, and Durability — and can roughly explain what each word means. Fewer can tell you what isolation levels actually protect against, what write skew is, or why the default isolation level in PostgreSQL isn't always enough.
+ACID is four promises that a database makes about transactions. Atomicity, consistency and durability mostly work without you thinking about them. Isolation is different. Its default setting in Postgres allows some bugs that only show up when two users do something at the same moment, so most of this post is about that.
 
-This post covers all of it. We'll go through each property clearly, dig into all four database anomalies, and end with a practical decision guide for which isolation level to reach for in real scenarios.
+The examples are for Postgres, and the behaviour described here is that of version 18.
 
----
+## Atomicity
 
-## What is ACID?
-
-ACID is a set of guarantees that a database gives you about how transactions behave. Think of it as a contract:
-
-- **Atomicity** — all operations in a transaction succeed, or none do
-- **Consistency** — data follows all declared rules before and after every transaction
-- **Isolation** — concurrent transactions don't interfere with each other's in-progress work
-- **Durability** — once a transaction commits, that data survives even a server crash
-
-Each property sounds simple on the surface. The depth is in understanding what they actually guarantee — and what they deliberately don't.
-
----
-
-## Atomicity: All or Nothing
-
-A transaction is indivisible. Either **all** changes commit, or **none** do. There is no partial commit.
-
-The canonical example is a bank transfer:
+A transaction either happens completely or not at all. The usual example is moving money.
 
 ```sql
 BEGIN;
-UPDATE accounts SET balance = balance - 100 WHERE name = 'Alice';
-UPDATE accounts SET balance = balance + 100 WHERE name = 'Bob';
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
 COMMIT;
 ```
 
-Atomicity guarantees that if the second `UPDATE` fails for any reason, the first is rolled back. If `COMMIT` itself fails partway through writing, everything is undone. Alice never loses $100 without Bob receiving it.
+If the server crashes between the two updates, the first one is gone after the restart, and account 1 still has its 100.
 
-PostgreSQL implements this through the **Write-Ahead Log (WAL)**. Every change is written to the WAL before it's applied to the actual data files. If the server crashes mid-transaction, PostgreSQL replays the WAL on restart and either completes or rolls back any incomplete transactions — leaving the database in a consistent committed state.
+Postgres doesn't have to undo anything for this. An update never overwrites the old row. It writes a new version of the row next to the old one, marked with the number of the transaction that wrote it. Readers skip versions whose transaction never committed. [Part 3 of the database posts](/blog/2026/database-skills-part-3-production/) shows what those versions look like.
 
----
+## Consistency
 
-## Consistency: Keeping Data Valid
-
-Consistency means a transaction takes the database from one valid state to another. All declared constraints must be satisfied at commit time:
+The database checks the rules you have declared and rejects a change that breaks one of them.
 
 ```sql
-CREATE TABLE users (
-    id         INT  PRIMARY KEY,
-    email      TEXT UNIQUE,
-    age        INT  CHECK (age >= 0),
-    country_id INT  REFERENCES countries(id)
+CREATE TABLE accounts (
+    id      integer PRIMARY KEY,
+    balance integer NOT NULL CHECK (balance >= 0)
 );
 ```
 
-Every `INSERT` or `UPDATE` that touches this table must satisfy all four constraints before `COMMIT` succeeds. If any constraint is violated, the transaction is rejected entirely.
+With this table, a transfer that would take an account below zero fails, and the whole transaction is rolled back. If you leave out the `CHECK`, Postgres will store a negative balance without complaint. It only knows the rules you wrote down.
 
-One useful feature here is **deferrable constraints** — you can tell PostgreSQL to check constraints at `COMMIT` time rather than after each individual statement. This is valuable when you have circular dependencies between rows that need to be inserted together:
+## Durability
 
-```sql
-BEGIN;
-SET CONSTRAINTS ALL DEFERRED;
-INSERT INTO accounts (id, type) VALUES (1, 'savings');
-INSERT INTO accounts (id, type) VALUES (2, 'checking');
--- Foreign key constraints checked here at COMMIT, not after each INSERT
-COMMIT;
-```
+Once `COMMIT` returns, the change survives a crash. Before it returns, Postgres writes the change to a file called the write-ahead log (WAL) and makes sure it has reached the disk. The table itself is updated on disk later. If the server crashes in between, Postgres reads the log at startup and applies whatever is missing.
 
-One important clarification: consistency only enforces what you explicitly declare. If your business rule is "account balances should never go negative" but you haven't written a `CHECK (balance >= 0)` constraint, the database won't enforce it. The database enforces the rules you give it — no more.
+The log makes this cheap. A transaction may touch rows all over the disk, but the log is one file that is only written at the end.
 
----
-
-## Durability: Data That Survives Crashes
-
-Once `COMMIT` returns successfully, your data is permanent. Even if the server loses power the millisecond after your commit acknowledgment arrives, your change survives.
-
-PostgreSQL achieves this through the same WAL mechanism that enables atomicity. The commit sequence works like this:
-
-```
-1. Transaction sends changes
-2. PostgreSQL writes changes to WAL and forces a physical disk flush
-3. COMMIT returns successfully to your application
-4. Background writer eventually flushes changes to data files
-5. If a crash happens between steps 3 and 4, WAL replays the change on restart
-```
-
-The key is step 2 — the WAL is physically written to disk before `COMMIT` returns. This is what makes the durability guarantee real rather than theoretical.
-
-There's a tuning knob here worth knowing about:
+You can trade some of this for speed.
 
 ```sql
--- Default — full durability guarantee
-ALTER SYSTEM SET synchronous_commit = 'on';
-
--- Higher throughput, reduced durability
-ALTER SYSTEM SET synchronous_commit = 'off';
+SET LOCAL synchronous_commit = off;
 ```
 
-With `synchronous_commit = 'off'`, commits return faster because PostgreSQL doesn't wait for the WAL flush. The tradeoff: up to roughly 500ms of committed transactions could be lost on a crash. For some use cases (session data, analytics events) this tradeoff is acceptable. For financial data or anything user-critical, keep it on.
+Now `COMMIT` in this transaction doesn't wait for the disk. A background process writes the log every 200 ms by default, and [the documentation](https://www.postgresql.org/docs/current/wal-async-commit.html) says a commit can be at risk for up to three times that. So a crash can lose about the last 600 ms of commits. That is fine for page views and not for payments.
 
----
+## Isolation
 
-## Isolation: The Deep One
+Transactions run at the same time, and isolation decides how much of each other's work they see. The default level in Postgres is Read Committed. Each statement sees everything that was committed before that statement started. This allows four kinds of surprises.
 
-Isolation is where things get interesting. It's the property that governs what concurrent transactions see of each other's in-progress work — and it's the most nuanced of the four, because it's not binary. It comes in levels, each protecting against different classes of bugs called **anomalies**.
+First, a row can change while you are working. You read a balance and get 1000. Someone else sets it to 500 and commits. You read it again in the same transaction and get 500. This is called a non-repeatable read.
 
-### The Four Anomalies
+Second, rows can appear. You count the active users and get 10. Someone adds one. You count again and get 11. This is a phantom read.
 
-These are the concrete bugs that can happen when transactions run concurrently without sufficient isolation.
+Third, an update can get lost. Two requests both read a balance of 1000. The first one subtracts 100 in its own code and writes 900. The second one subtracts 200 from the 1000 it read and writes 800. The final balance is 800, but it should be 700. The first withdrawal has disappeared.
 
----
+Fourth, two correct decisions can add up to a wrong one. A hospital needs at least one doctor on call, and right now Alice and Bob both are. Both want to go home. Each transaction counts the doctors on call, sees two, and takes its own doctor off.
 
-**Dirty Read — reading data that was never committed**
+<figure class="fig" markdown="0">{% include figures/write-skew.svg %}</figure>
 
-A transaction reads another transaction's uncommitted changes. If that other transaction rolls back, the first transaction acted on data that never actually existed.
+Both commit, and nobody is on call. Neither transaction did anything wrong on its own. They also changed different rows, so there was no conflict for the database to notice. This is called write skew.
 
-```sql
--- Transaction A modifies a row but hasn't committed
-BEGIN;
-UPDATE products SET price = 500 WHERE id = 1;
--- Not committed yet
+There is a fifth one, the dirty read, where you see changes that haven't been committed yet. Postgres never allows it. You can ask for the lower level Read Uncommitted, but it behaves the same as Read Committed.
 
--- Transaction B reads the row right now
-SELECT price FROM products WHERE id = 1;  -- sees 500
+## The levels
 
--- Transaction A changes its mind
-ROLLBACK;  -- price is still 1000
+| Can this happen?    | Read Committed | Repeatable Read | Serializable |
+| ------------------- | -------------- | --------------- | ------------ |
+| Dirty read          | no             | no              | no           |
+| Non-repeatable read | yes            | no              | no           |
+| Phantom read        | yes            | no              | no           |
+| Lost update         | yes            | no, error       | no, error    |
+| Write skew          | yes            | yes             | no, error    |
 
--- Transaction B saw a price that never existed
-```
+The SQL standard allows phantom reads at Repeatable Read. Postgres doesn't.
 
-PostgreSQL never allows dirty reads, even at its lowest isolation level.
-
----
-
-**Non-repeatable Read — the same row returns different values within one transaction**
-
-A transaction reads a row, another transaction modifies and commits that row, and the first transaction reads the same row again and gets a different value.
-
-```sql
--- Transaction A
-BEGIN;
-SELECT balance FROM accounts WHERE id = 1;  -- returns 1000
-
--- Transaction B commits a change
-UPDATE accounts SET balance = 500 WHERE id = 1;
-COMMIT;
-
--- Transaction A reads the same row again
-SELECT balance FROM accounts WHERE id = 1;  -- returns 500
-COMMIT;
-```
-
-If Transaction A is generating a report that sums several values, these mid-transaction changes make the totals unreliable.
-
----
-
-**Phantom Read — the same query returns a different set of rows**
-
-A transaction runs a query, another transaction inserts or deletes rows that match the query's condition, and the first transaction runs the same query again and gets a different count.
-
-```sql
--- Transaction A
-BEGIN;
-SELECT COUNT(*) FROM users WHERE status = 'active';  -- returns 10
-
--- Transaction B inserts a new active user and commits
-INSERT INTO users (name, status) VALUES ('Alice', 'active');
-COMMIT;
-
--- Transaction A counts again
-SELECT COUNT(*) FROM users WHERE status = 'active';  -- returns 11
-COMMIT;
-```
-
-The new row is a "phantom" — it appeared between two identical queries within the same transaction.
-
----
-
-**Serialization Anomaly (Write Skew) — the most subtle one**
-
-Two transactions each read data, make decisions based on what they read, and their combined writes produce a state that violates a business rule — even though each transaction was individually correct.
-
-The classic example: a hospital requires at least one doctor to be on call at all times.
-
-```sql
--- Current state: Alice = ON CALL, Bob = ON CALL
-
--- Transaction A: Alice wants to go off call
-BEGIN;
-SELECT COUNT(*) FROM doctors WHERE on_call = true;  -- sees 2, safe to proceed
-UPDATE doctors SET on_call = false WHERE name = 'Alice';
-COMMIT;
-
--- Transaction B: Bob wants to go off call (running at the same time)
-BEGIN;
-SELECT COUNT(*) FROM doctors WHERE on_call = true;  -- also sees 2, also safe
-UPDATE doctors SET on_call = false WHERE name = 'Bob';
-COMMIT;
-
--- Result: 0 doctors on call. Rule violated.
-```
-
-Both transactions read the same state, both concluded it was safe to proceed, both committed successfully — and together they broke an invariant that neither transaction alone would have broken. This is write skew, and it's only prevented by the highest isolation level.
-
----
-
-### The Four Isolation Levels
-
-Each level is defined by which anomalies it prevents:
-
-| Isolation Level | Dirty Read | Non-repeatable Read | Phantom Read | Serialization Anomaly |
-|---|---|---|---|---|
-| Read Uncommitted | ❌ | ❌ | ❌ | ❌ |
-| Read Committed | ✅ | ❌ | ❌ | ❌ |
-| Repeatable Read | ✅ | ✅ | ✅ * | ❌ |
-| Serializable | ✅ | ✅ | ✅ | ✅ |
-
-*PostgreSQL's Repeatable Read also prevents phantom reads — stronger than the SQL standard requires.*
-
----
-
-**Read Committed** — PostgreSQL's default
-
-Every statement sees the latest committed data at the moment it runs. Two reads of the same row within one transaction can return different values if another transaction committed a change in between.
-
-```sql
-BEGIN ISOLATION LEVEL READ COMMITTED;
-SELECT price FROM products WHERE id = 1;  -- returns 1000
--- Another transaction commits, sets price to 500
-SELECT price FROM products WHERE id = 1;  -- returns 500
-COMMIT;
-```
-
-This is correct behavior for most web applications. You always see current data. The tradeoff is that within a single transaction, data can shift under you.
-
----
-
-**Repeatable Read** — snapshot isolation
-
-The transaction takes a snapshot of the database at the moment it begins and reads only from that snapshot, regardless of what other transactions commit during its lifetime.
+In Repeatable Read, the transaction works on a snapshot of the database. The snapshot is taken at the first query, not at `BEGIN`, and everything committed after that is invisible. This is what you want for a report, where several queries have to agree with each other.
 
 ```sql
 BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT price FROM products WHERE id = 1;  -- returns 1000
--- Another transaction commits, sets price to 500
-SELECT price FROM products WHERE id = 1;  -- still returns 1000
+SELECT count(*) FROM orders WHERE status = 'pending';
+SELECT count(*) FROM orders WHERE status = 'shipped';
 COMMIT;
 ```
 
-The data is frozen from the transaction's perspective. Other transactions' commits are invisible until after this transaction ends. PostgreSQL's implementation also prevents phantom reads at this level — stronger than the standard requires.
+If you try to update a row that someone else changed after your snapshot, you get an error. That is how it stops lost updates.
 
-What it doesn't prevent: write skew. The hospital scenario above would still occur at Repeatable Read, because each transaction can still make decisions based on a snapshot that the other transaction's writes have already invalidated.
+Serializable goes further. The result has to be the same as if the transactions had run one after the other. For the doctors there is no such order. Whoever went second would have counted one doctor and stayed. So Postgres lets one of them commit and stops the other.
 
----
-
-**Serializable** — the strongest guarantee
-
-Serializable makes concurrent transactions behave as if they ran one at a time in some sequential order. If their combined effect would produce an inconsistent result, one of them fails with a serialization error rather than committing bad data.
-
-```sql
-BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT COUNT(*) FROM doctors WHERE on_call = true;
-UPDATE doctors SET on_call = false WHERE name = 'Alice';
-COMMIT;  -- May fail with: ERROR: could not serialize access due to concurrent update
+```
+ERROR:  could not serialize access due to read/write
+        dependencies among transactions
 ```
 
-When a serialization failure occurs, your application must catch the error and retry the transaction:
+This isn't a bug in your code. The database is asking you to try again, and your code has to do that. On the second try, the transaction counts one doctor and gives the right answer.
 
 ```python
-def go_off_call(doctor_name: str):
-    max_retries = 3
-    for attempt in range(max_retries):
+from psycopg.errors import SerializationFailure
+
+COUNT = "SELECT count(*) FROM doctors WHERE on_call"
+GO_OFF = "UPDATE doctors SET on_call = false WHERE name = %s"
+
+def go_off_call(conn, name):
+    for attempt in range(3):
         try:
-            with conn.cursor() as cur:
-                cur.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
-                cur.execute(
-                    "SELECT COUNT(*) FROM doctors WHERE on_call = true"
-                )
-                count = cur.fetchone()[0]
-                if count > 1:
-                    cur.execute(
-                        "UPDATE doctors SET on_call = false WHERE name = %s",
-                        [doctor_name]
-                    )
-                    cur.execute("COMMIT")
-                    return True
-                else:
-                    cur.execute("ROLLBACK")
-                    return False  # Can't go off call, only one doctor remaining
-        except Exception as e:
-            cur.execute("ROLLBACK")
-            if "could not serialize" in str(e) and attempt < max_retries - 1:
-                continue  # Retry
-            raise
-    return False
+            with conn.transaction():
+                conn.execute("SET TRANSACTION ISOLATION LEVEL "
+                             "SERIALIZABLE")
+                if conn.execute(COUNT).fetchone()[0] < 2:
+                    return False
+                conn.execute(GO_OFF, (name,))
+            return True
+        except SerializationFailure:
+            continue
+    raise RuntimeError("still failing after 3 tries")
 ```
 
-Retries are not optional with Serializable — they're part of the contract.
+## Which one to use
 
----
+Stay on Read Committed for most things, and look for places where your code reads something, decides, and then writes. Those are where the bugs are. There are three ways to fix them, from the simplest to the heaviest.
 
-### How Each Level Prevents Anomalies Visually
-
-**Non-repeatable Read:**
-
-```
-Time →  ─────────────────────────────────────────────────>
-
-Tx A:  |──[SELECT price=1000]──────[SELECT price=?]──COMMIT|
-                  │                       │
-Tx B:             │──[UPDATE to 500]──COMMIT
-
-Read Committed:   1000 ──────────────────> 500  (changed)
-Repeatable Read:  1000 ──────────────────> 1000 (consistent)
-```
-
-**Write Skew:**
-
-```
-Time →  ─────────────────────────────────────────────────>
-
-Tx A:  |──[READ: 2 doctors]──[UPDATE Alice OFF]──COMMIT|
-                │                      │
-Tx B:           │──[READ: 2 doctors]──[UPDATE Bob OFF]──COMMIT|
-
-Repeatable Read:  Both succeed → 0 doctors on call (rule violated)
-Serializable:     One fails   → 1 doctor remains   (rule preserved)
-```
-
----
-
-## Which Isolation Level Should You Use?
-
-The honest answer: it depends on what your transaction is doing. Here's a practical decision framework.
-
-**Use Read Committed (default) when:**
-
-Your transaction is doing straightforward reads or writes where seeing the freshest committed data is correct behavior — most web application endpoints, simple lookups, single-row updates.
+First, see if it fits in one statement. `SET balance = balance - 100` can't lose an update, because the second transaction waits for the first and then uses the new balance. Booking a seat works the same way.
 
 ```sql
--- Incrementing a view count — Read Committed is fine
-BEGIN;
-UPDATE posts SET views = views + 1 WHERE id = 456;
-COMMIT;
-
--- Inserting a comment — Read Committed is fine
-BEGIN;
-INSERT INTO comments (post_id, user_id, body) VALUES (1, 42, 'Great post!');
-UPDATE posts SET comment_count = comment_count + 1 WHERE id = 1;
-COMMIT;
+UPDATE seats SET user_id = 7
+WHERE id = 12 AND user_id IS NULL;
 ```
 
-**Use Repeatable Read when:**
+If two people try this at once, one of them updates a row and the other updates zero rows. Your code checks that number and knows who got the seat.
 
-Your transaction reads data multiple times and those reads must be consistent with each other — generating reports, computing aggregates across multiple queries, any analytics work that spans several statements.
+If you have to read first, lock the rows you read. A second transaction that runs this query waits until the first one is finished, and then sees the new state.
 
 ```sql
--- Monthly report — all three queries must see the same snapshot
-BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT SUM(total_cents) FROM orders WHERE DATE_TRUNC('month', created_at) = '2024-01-01';
-SELECT COUNT(*)         FROM orders WHERE DATE_TRUNC('month', created_at) = '2024-01-01';
-SELECT AVG(total_cents) FROM orders WHERE DATE_TRUNC('month', created_at) = '2024-01-01';
-COMMIT;
+SELECT name FROM doctors WHERE on_call FOR UPDATE;
 ```
 
-Without Repeatable Read, a concurrent insert between your three queries would mean your sum, count, and average are computed from slightly different datasets.
-
-**Use Serializable when:**
-
-Your transaction follows the pattern "check a condition, then act based on it" — and correctness depends on that condition still being true at commit time. Banking, inventory management, booking systems, any domain where two concurrent transactions making the same check would violate a business rule.
-
-```sql
--- Booking a seat — must prevent two users booking the same seat
-BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT COUNT(*) FROM seats WHERE id = 123 AND taken = false;
--- If available:
-UPDATE seats SET taken = true, user_id = 456 WHERE id = 123;
-COMMIT;  -- Serialization failure here is correct behavior, not a bug
-
--- Decrementing inventory — must prevent selling below zero
-BEGIN ISOLATION LEVEL SERIALIZABLE;
-SELECT quantity FROM products WHERE id = 789;
--- If quantity > 0:
-UPDATE products SET quantity = quantity - 1 WHERE id = 789;
-COMMIT;
-```
-
-**Quick reference:**
-
-| Scenario | Isolation Level | Reason |
-|---|---|---|
-| Blog, social feed, most CRUD | Read Committed | Fast, correct for independent operations |
-| Reports, analytics, dashboards | Repeatable Read | Consistent snapshot across multiple reads |
-| Payments, bookings, inventory | Serializable | Prevents write skew on check-then-act logic |
-| High-throughput counters | Read Committed | Use atomic `UPDATE counter = counter + 1` instead |
-
----
-
-## Checking and Setting Isolation Levels
-
-```sql
--- See current default
-SHOW default_transaction_isolation;  -- "read committed"
-
--- Set for a single transaction
-BEGIN ISOLATION LEVEL REPEATABLE READ;
-
--- Set for the current session
-SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE;
-```
-
----
-
-## The Mental Model to Keep
-
-ACID is not four independent features — it's a system. Atomicity ensures partial failures don't corrupt data. Durability ensures committed state survives hardware failure. Consistency ensures the database enforces your declared rules. And isolation ensures that the correctness guarantees you get in a single-user system hold up under concurrency.
-
-The one engineers most frequently get wrong is isolation — specifically, assuming Read Committed (the default) is sufficient for all scenarios. For most application code, it is. But the moment your transaction reads data and makes a decision based on it, you need to think carefully about whether another transaction could have changed the relevant data between your read and your write.
-
-If the answer is yes, and correctness depends on it — step up to Repeatable Read or Serializable. The performance cost is real but usually smaller than you'd expect, and the bugs you avoid are the kind that only appear in production under load, are extremely difficult to reproduce, and cause real data corruption.
-
----
-
-*Enjoyed this post? This is a standalone deep-dive, but if you want the broader context, check out the [Database Engineering series](/posts/) — start with [Part 1: Foundations](/blog/2026/database-skills-part-1-foundations/).*
+A lock only works on rows that exist. If the rule is about rows that might be added, such as at most five bookings for a time slot, there is nothing to lock yet. That is when Serializable is worth it, together with the retry.
