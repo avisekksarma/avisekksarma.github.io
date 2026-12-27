@@ -16,3 +16,7 @@
 - id: neuroscience
   title: Neuroscience
   category: Neuroscience
+
+- id: essays
+  title: Essays
+  category: essays
