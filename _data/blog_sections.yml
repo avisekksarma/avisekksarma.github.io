@@ -1,4 +1,4 @@
-# Sections on /blog/, in display order. `category` matches post.categories.
+# Sections on /blog/. The section with the newest post is shown first. `category` matches post.categories.
 # Give each post a category from exactly one section so it is listed once.
 
 - id: llm-systems
